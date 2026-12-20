@@ -1,4 +1,4 @@
-# First month · Pocket AI
+# First month
 
 **Profile name**<br>
 Yousra | AI & Mobile Development

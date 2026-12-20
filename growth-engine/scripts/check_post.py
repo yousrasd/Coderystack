@@ -6,6 +6,8 @@ from urllib.parse import urlparse
 
 import yaml
 
+import brand
+
 
 def check(folder, *, publishing=False):
     folder = Path(folder).resolve()
@@ -19,12 +21,12 @@ def check(folder, *, publishing=False):
     if publishing and spec["approved"] is not True:
         raise ValueError("Only Yousra can set approved: true")
     for name, choices in {
-        "format": ("reel", "carousel"), "language_lead": ("en",),
-        "pillar": ("AI_EXPLAIN", "PHONE_TEST", "BUILD_LOG", "DEV_TOOL"),
-        "audience": ("tech_curious", "builders"), "distribution": ("organic", "trial", "paid", "collab"),
+        "format": ("reel", "carousel", "post"), "language_lead": ("en", "fr"),
+        "pillar": ("MOBILE_AI", "WORKFLOW", "BUILD_LOG", "TOOLKIT"),
+        "audience": ("builders", "founders", "both"), "distribution": ("organic", "trial", "paid", "collab"),
         "hook_family": tuple(f"H{i}" for i in range(1, 9)),
         "primary_metric": ("follows_per_1000", "shares_per_1000", "saves_per_1000"),
-        "cta": ("follow", "question", "resource", "save")
+        "cta": ("follow", "question", "resource", "save", "keyword")
     }.items():
         if spec.get(name) not in choices:
             raise ValueError(f"Check {name}. Choose from {choices}")
@@ -51,15 +53,20 @@ def check(folder, *, publishing=False):
         raise ValueError("Missing media description")
     carousel = spec["format"] == "carousel"
     if not (3 <= len(media) <= 7 if carousel else len(media) == 1):
-        raise ValueError("Expected 3–7 images or one video")
+        raise ValueError("Expected 3–7 carousel images, one post image or one video")
     if len(set(media)) != len(media):
         raise ValueError("Duplicate media")
     for filename in media:
         file = (folder / filename).resolve()
         if not file.is_relative_to(folder) or not file.is_file() or not file.stat().st_size:
             raise ValueError(f"Missing or unsafe media file {filename}")
-        if file.suffix.lower() not in ((".jpg", ".jpeg") if carousel else (".mp4", ".mov")):
+        if file.suffix.lower() not in ((".jpg", ".jpeg") if spec["format"] != "reel" else (".mp4", ".mov")):
             raise ValueError("Use JPEG slides or an MP4/MOV Reel")
+    brand.check_render(folder, spec)
+    if publishing and spec["format"] == "post":
+        raise ValueError("Use the app for a single image post")
+    if publishing and spec["format"] == "reel" and not spec.get("cover_url"):
+        raise ValueError("Provide the approved branded cover_url or select cover.jpg in the app")
     return spec
 
 

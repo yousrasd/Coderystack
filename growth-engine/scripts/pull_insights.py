@@ -48,7 +48,9 @@ def snapshots(days, now):
                 continue
             seen.add(media["id"])
             reel = media.get("media_product_type") == "REELS"
-            media["format"] = "reel" if reel else "carousel" if media["media_type"] == "CAROUSEL_ALBUM" else "other"
+            media["format"] = "reel" if reel else {
+                "CAROUSEL_ALBUM": "carousel", "IMAGE": "post",
+            }.get(media["media_type"], "other")
             names = ["reach", "saved", "shares", "views", "follows", "profile_visits"]
             if reel:
                 names.append("ig_reels_avg_watch_time")

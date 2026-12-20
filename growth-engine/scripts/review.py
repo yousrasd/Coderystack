@@ -121,7 +121,7 @@ def report(root=ROOT, now=None):
                  row["hook_family"], row["experiment"], row["reach"], row["nonfollower_reach"], row["follows"],
                  *(rate(row, k) for k in ("follows", "saved", "shares"))]
         output.append("| " + " | ".join(display(x).replace("|", "/") for x in cells) + " |")
-        if row["distribution"] == "organic" and row["format"] in {"carousel", "reel"}:
+        if row["distribution"] == "organic" and row["format"] in {"post", "carousel", "reel"}:
             groups[row["format"]].append(row)
     if not rows:
         output.append("\nBaseline pending. No comparable snapshots yet.")

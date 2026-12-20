@@ -18,7 +18,7 @@ const Navbar = () => {
     block rounded-full px-3 py-2 text-sm font-semibold transition-colors max-lg:mt-2 lg:inline-block
     ${
       currentPath === menuPath
-        ? "bg-primary-color-light text-primary-color dark:text-text-heading-dark"
+        ? "bg-primary-color-light text-text-heading dark:text-primary-color"
         : "text-text-body dark:text-text-body-dark hover:bg-surface-muted hover:text-text-heading dark:hover:bg-surface-muted-dark dark:hover:text-text-heading-dark"
     }
   `;

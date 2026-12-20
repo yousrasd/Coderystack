@@ -4,17 +4,17 @@
 
 :root {
   --padding-main: 2rem;
-  --color-primary: 95 112 89; /* #5F7059 dark sage — text, links, buttons */
-  --color-primary-light: 199 211 192; /* #C7D3C0 brand sage — badges, fills, surfaces */
-  --color-secondary: 201 79 124; /* #C94F7C pink — secondary info accents */
-  --color-secondary-light: 242 160 186; /* #F2A0BA */
+  --color-primary: 0 122 94; /* Jade #007A5E */
+  --color-primary-light: 161 248 206; /* Mint #A1F8CE */
+  --color-secondary: 179 38 96; /* Deep rose #B32660 */
+  --color-secondary-light: 255 169 204; /* Rose #FFA9CC */
 }
 
 .dark {
-  --color-primary: 169 191 164; /* #A9BFA4 lighter sage for dark backgrounds */
-  --color-primary-light: 74 88 70; /* muted sage fill on dark backgrounds */
-  --color-secondary: 226 127 166; /* lighter pink for dark backgrounds */
-  --color-secondary-light: 201 79 124;
+  --color-primary: 161 248 206;
+  --color-primary-light: 23 70 57;
+  --color-secondary: 255 169 204;
+  --color-secondary-light: 119 48 78;
 }
 
 @layer base {
@@ -24,23 +24,10 @@
 
   body {
     @apply text-text-heading dark:text-text-heading-dark;
-    background-image:
-      radial-gradient(70rem 32rem at 50% -12%, rgb(var(--color-primary-light) / 0.65), transparent 70%),
-      radial-gradient(45rem 24rem at 85% 8%, rgb(var(--color-secondary-light) / 0.25), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-    background-attachment: fixed;
-  }
-
-  .dark body {
-    background-image:
-      radial-gradient(70rem 32rem at 50% -12%, rgb(var(--color-primary) / 0.14), transparent 70%),
-      radial-gradient(45rem 24rem at 85% 8%, rgb(var(--color-secondary) / 0.09), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-    background-attachment: fixed;
   }
 
   ::selection {
-    @apply bg-primary-color-light text-text-heading;
+    @apply bg-secondary-color-light text-text-heading dark:text-text-heading-dark;
   }
 }
 
@@ -157,8 +144,7 @@
 }
 
 .try-it-section {
-  background: linear-gradient(120deg, #fbfaf7, #e6f2ee);
-  border: 1px solid theme("colors.border-color");
+  @apply border border-border-color bg-primary-color-light/30 dark:border-border-color-dark;
   border-radius: 8px;
   padding: 20px;
 }

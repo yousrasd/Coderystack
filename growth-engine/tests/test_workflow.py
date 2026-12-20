@@ -95,7 +95,7 @@ class Workflow(unittest.TestCase):
             "id": "123", "timestamp": "2026-01-01T00:00Z", "captured_at": "2026-01-08T00:00Z",
             "insights": {"reach": 25, "follows": 2}}]))
         result = review.report(self.root, review.instant("2026-02-01T00:00Z"))
-        self.assertIn("trial | reel | AI_EXPLAIN", result)
+        self.assertIn("trial | reel | MOBILE_AI", result)
         self.assertNotIn("median", result)
 
     def test_partial_metric_error(self):

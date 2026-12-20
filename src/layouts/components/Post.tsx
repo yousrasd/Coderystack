@@ -82,7 +82,7 @@ const Post: React.FC<PostProps> = ({ post, featured = false, index = 1 }) => {
             <span className="font-mono text-5xl font-semibold leading-none text-primary-color md:text-7xl">
               {String(index).padStart(2, "0")}
             </span>
-            <span className="mt-2 block font-mono text-xs font-semibold uppercase tracking-[0.22em] text-secondary-color md:mt-4">
+            <span className="mt-2 inline-block rounded-full bg-secondary-color-light px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-text-heading dark:text-text-heading-dark md:mt-4">
               latest note
             </span>
           </div>

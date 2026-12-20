@@ -1,0 +1,41 @@
+{
+  "brand": {
+    "mint": "#A1F8CE",
+    "rose": "#FFA9CC",
+    "jade": "#007A5E",
+    "deep-rose": "#B32660",
+    "ink": "#0B2521",
+    "paper": "#FAFCF9"
+  },
+  "light": {
+    "background": "#FAFCF9",
+    "heading": "#0B2521",
+    "body": "#405B54",
+    "muted": "#59736B",
+    "surface": "#FFFFFF",
+    "border": "#D7E6DE",
+    "action": "#007A5E",
+    "on-action": "#FFFFFF",
+    "accent-text": "#B32660",
+    "primary-fill": "#A1F8CE",
+    "secondary-fill": "#FFA9CC"
+  },
+  "dark": {
+    "background": "#101A19",
+    "heading": "#F4FFF9",
+    "body": "#C0D7CD",
+    "muted": "#9DBCB2",
+    "surface": "#162623",
+    "border": "#304640",
+    "action": "#A1F8CE",
+    "on-action": "#101A19",
+    "accent-text": "#FFA9CC",
+    "primary-fill": "#174639",
+    "secondary-fill": "#77304E"
+  },
+  "fonts": {
+    "social": "DM Sans",
+    "editorial": "Lato",
+    "code": "IBM Plex Mono"
+  }
+}

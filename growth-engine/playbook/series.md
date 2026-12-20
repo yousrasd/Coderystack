@@ -4,9 +4,9 @@ Use content/published/*/post.yaml as the episode ledger. Reserve numbers from th
 
 | Series | Pillar | Promise |
 |---|---|---|
-| Pocket AI | AI_EXPLAIN | One AI concept drawn through a mobile example |
-| On My Phone | PHONE_TEST | One recorded test, named device and honest result |
-| Inside the App | BUILD_LOG | An AI implementation decision, bug or trade-off |
-| Try This Build | DEV_TOOL | A reproducible snippet or tool for testing AI on mobile |
+| In the App | MOBILE_AI | One AI concept built or measured inside a real app |
+| Build #N | WORKFLOW | One system a business could buy, trigger to outcome, money shown |
+| Fisky log | BUILD_LOG | An implementation decision, bug or trade-off from Fisky or client work |
+| Toolkit | TOOLKIT | A downloadable skill, script or template. Comment keyword → DM |
 
 Pair episodes through the next question a viewer would ask. A lesson on weight size leads to a real offline test. A longer chat leads to a memory trace. Only promise a sequel with a concrete plan.

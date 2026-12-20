@@ -1,0 +1,6 @@
+Mint         #A1F8CE   RGB 161, 248, 206    Primary fills and covers
+Rose         #FFA9CC   RGB 255, 169, 204    Secondary fills and highlights
+Jade         #007A5E   RGB 0, 122, 94       Links and primary buttons
+Deep rose    #B32660   RGB 179, 38, 96      Dates and small labels
+Ink          #0B2521   RGB 11, 37, 33       Headings and dark panels
+Paper        #FAFCF9   RGB 250, 252, 249    Reading background

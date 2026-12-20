@@ -4,6 +4,12 @@
 
 [See the six-slide example](examples/pocket-ai/preview.jpg) · [Caption and alt text](examples/pocket-ai/post.yaml) · [Next Reel](examples/pocket-ai/reel.md) · [First month](playbook/30-day-launch.md)
 
+## Brand kit
+
+Every new feed post, carousel and Reel uses the [local brand kit](brand/README.md). The [rendering recipes](.claude/skills/ig-carousel/SKILL.md) cover square and portrait JPEGs, mint Reel covers and transparent overlays. Fonts and logos work offline. Keep brand-render.json alongside slides.json. After a change, render again and inspect the final exports. A pre-kit draft needs a fresh render and review before it can pass the new checks.
+
+Single images use manual publishing. For Reels select the branded cover in the app or provide its public cover_url alongside the approved video URL. The critic checks the actual edited video separately.
+
 ## Run a week
 
 From the Coderystack repository with Python 3.10+:
@@ -14,6 +20,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m playwright install chromium
+python scripts/brand.py
 python scripts/review.py
 python scripts/check_post.py examples/pocket-ai
 python -m unittest discover -s tests
@@ -38,7 +45,8 @@ The renderer creates numbered JPEGs, PNGs and a cover. It checks images and text
 
 1. Inspect the actual exported media, claim sources, rights, caption and CTA. Check private data, disclosure and accessibility in the app. A script cannot verify these. Set approved to true yourself only after final review. Recheck after any edit.
 2. Post manually by default. Record published_id as a quoted string, published_at with offset and the final distribution in post.yaml. Move the folder to content/published/. Use the same ID in analytics. If the app has no numeric ID, use a consistent local ID for manual tracking and reconcile it before importing API data.
-3. Copy [the CSV header](playbook/insights-template.csv) to content/insights/raw/manual.csv. Map exports to those fields. For each post record cumulative counts at age seven days, with timestamp and captured_at such as 2026-12-22T13:00:00Z and 2026-12-29T13:00:00Z. Use blank for unavailable values. Run `python scripts/review.py`. Record weekly account follower change and non-follower reach separately in content/insights/. See [review rules](.claude/skills/weekly-review/SKILL.md).
+3. Copy [the CSV header](playbook/insights-template.csv) to content/insights/raw/manual.csv. Map exports to those fields. For each post record cumulative counts at age seven days, with timestamp and captured_at such as 2026-12-22T13:00:00Z and 2026-12-29T13:00:00Z. Use blank for unavailable values. Run `python scripts/brand.py
+python scripts/review.py`. Record weekly account follower change and non-follower reach separately in content/insights/. See [review rules](.claude/skills/weekly-review/SKILL.md).
 4. Track absolute follows and follows per 1,000 reached. Compare similar posts at the same age. Treat shares and saves as separate diagnostics. No guaranteed outcomes. Collect more data before dropping an idea.
 
 ## Optional Instagram API

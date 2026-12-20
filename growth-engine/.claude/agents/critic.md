@@ -27,3 +27,10 @@ distribution: organic
 ```
 
 Reels use media: [reel.mp4] and one description in alt_text. Use distribution organic, trial, paid or collab. Set trial_reel and is_ai_generated truthfully. Use app-only posting for special distribution or disclosure. Run `python3 scripts/check_post.py <folder>`. On failure mark HOLD and report the error. The orchestrator maintains REVIEW.md. Never approve or publish.
+
+## Additional gates
+- Pillar is one of MOBILE_AI, WORKFLOW, BUILD_LOG, TOOLKIT. WORKFLOW and BUILD_LOG briefs have trigger, outcome and money filled; two features in one post → BACK TO STRATEGIST.
+- Compare each export with brand/README.md. Check mint and rose roles, logo variant, DM Sans and IBM Plex Mono, contrast, and crops. Single images use `format: post`, `media: [post.jpg]`, one alt description and manual posting. Keep the kit render record. A mismatch goes back to design.
+- For each Reel inspect cover.jpg, the actual video, timed text, graphics and end card. Require the correct cover at posting. Only after the final video passes visual review, run `shasum -a 256 reel.mp4` in the draft folder and copy its first field into `reviewed_reel_sha256` in post.yaml. Never record this for unseen footage. Recheck changed files and leave approval to the creator.
+- Reels: check the first 3 seconds against `short-form-video`; a topic hook ("How X works") without a result or number → BACK TO WRITER.
+- Voice against `brain/me.md` bans. Grep for em dashes and semicolons in captions and spoken lines.

@@ -1,0 +1,41 @@
+CoderyStack brand kit 1.0
+
+Open CoderyStack-Brand-Guide.pdf for a one-page reference and examples.
+For a quick upload, use a transparent PNG from Logos/PNG, the mint avatar
+from Profiles and Colors/Palette.png. The first two colors are Mint and Rose.
+
+LOGOS
+Use on-light for paper, mint and rose. Use on-dark for ink and dark photos.
+The logo includes the name. The mark is the leaf in braces. The black and
+white versions are single-color variants without the rounded square.
+SVG files scale freely. Transparent PNGs are 2400 px wide for the full
+logo and 1024 px for the mark. The square avatars are 1080 x 1080 px.
+Keep clear space equal to half the mark's width. Avoid stretching the logo.
+
+FONTS
+Install the TTF files before opening templates. On a Mac, open the files
+in Font Book and choose Install. In Windows, select the files and choose
+Install from the context menu. Restart your design app if needed.
+DM Sans is supplied as a variable font. Choose weight 800 for social
+headlines and 500 for body copy. Some apps list this family as DM Sans 9pt.
+Use Lato Black and Regular for articles and IBM Plex Mono for code and data.
+Each family includes its original SIL Open Font License in OFL.txt.
+Official files and licenses come from the Google Fonts repository.
+https://github.com/google/fonts/tree/main/ofl/dmsans
+https://github.com/google/fonts/tree/main/ofl/lato
+https://github.com/google/fonts/tree/main/ofl/ibmplexmono
+
+COLORS
+Use Palette.png or Palette.txt for RGB and hex values, Swatches.svg for
+vector color blocks, ASE for Adobe swatches and GPL for GIMP palettes.
+The CSS and JSON include light and dark website roles. Load the fonts
+separately. All color values are RGB. Proof any print conversion.
+
+TEMPLATES
+Duplicate an SVG, open it in a vector editor that supports live SVG text
+and edit each line, handle and slide count. Replace the phone illustration
+or update the comparison bars to match your topic. Each file is standalone.
+Editors that convert text to outlines may lose text editing. The matching
+PNG files show the intended layout and are ready for placement as images.
+Check line breaks after changing the text or opening a variable font.
+For a vertical video, keep the important headline near the center.

@@ -1,0 +1,7 @@
+# Keep the kit and sample inputs byte-identical for brand-render.json checks.
+growth-engine/brand/** -text
+"output/CoderyStack Brand Kit/**" -text
+growth-engine/examples/*/slides.json text eol=lf
+growth-engine/brand/Fonts/*/OFL.txt -whitespace
+"output/CoderyStack Brand Kit/Fonts/*/OFL.txt" -whitespace
+"output/CoderyStack Brand Kit/*.pdf" binary

@@ -2,35 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+{{BRAND}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:{{W}}px;height:{{H}}px;overflow:hidden}
-body{--ink:#10102e;--paper:#f2f2ff;--blue:#3933dc;--mint:#a1f8ce;--lilac:#b9b4ff;
- background:var(--paper);color:var(--ink);font:500 46px/1.22 "DM Sans",Arial,sans-serif;
+body{--bg:var(--paper);--fg:var(--ink);--emphasis:var(--deep-rose);
+ background:var(--bg);color:var(--fg);font:500 46px/1.22 var(--social);font-synthesis:none;
  padding:0 80px;display:flex;flex-direction:column;justify-content:center;position:relative}
-body.mint,body.light{background:var(--mint)}
-body.night,body.dark{background:var(--ink);color:var(--paper)}
-body.blue{background:var(--blue);color:white}
-header,footer{position:absolute;left:80px;right:80px;display:flex;align-items:center;justify-content:space-between;font-size:32px;font-weight:600;letter-spacing:-.025em}
-header{top:60px}footer{bottom:62px;font-size:29px}
-header span:first-child{display:flex;align-items:center;gap:18px}
-.mark{display:inline-block;width:42px;height:32px;transform:skew(-23deg);background:currentColor;clip-path:polygon(0 0,42% 0,42% 100%,0 100%,0 0,60% 0,100% 0,100% 100%,60% 100%,60% 0)}
-header span:last-child{font:500 28px "IBM Plex Mono",Menlo,monospace}
+.mint{--bg:var(--mint)}
+.rose{--bg:var(--rose);--emphasis:var(--ink)}
+.night{--bg:var(--ink);--fg:var(--paper);--emphasis:var(--mint)}
+header,footer{position:absolute;left:80px;right:80px;display:flex;align-items:center;justify-content:space-between}
+header{top:54px;gap:32px}
+.logo{width:300px;height:auto}
+header span,.label{font:600 30px/1.2 var(--code)}
+footer{bottom:58px;font-size:32px;font-weight:700;letter-spacing:-.025em}
+.cover header{top:459px}
+.cover .diagram{width:88%}
+.cover footer{bottom:459px}
 main{width:100%;overflow-wrap:break-word;flex-shrink:0}
-h1{font-weight:800;line-height:.99;letter-spacing:-.064em;white-space:pre-line;text-wrap:balance}
+h1{font-weight:800;line-height:1;letter-spacing:-.035em;white-space:pre-line;text-wrap:balance}
+.label{color:var(--emphasis);margin-bottom:26px}
 .diagram{width:100%;display:block;margin:36px auto 30px}
 .hook .diagram,.cover .diagram{margin:30px auto 10px}
-p.body{letter-spacing:-.026em;text-wrap:pretty;line-height:1.22}
-h1+p.body{margin-top:50px}
-.hook p.body{font-size:44px;font-weight:500}
-.action{font-size:37px;letter-spacing:-.02em;margin-top:28px;font-weight:700;color:var(--mint)}
-.label,.footer,.sub,.handle{font-size:34px;margin:30px 0}
-pre,.example{font:400 37px/1.35 "IBM Plex Mono",Menlo,monospace;margin-top:42px;white-space:pre-wrap}
-.frame{margin-top:36px;overflow:hidden}.frame img{width:100%;max-height:560px;object-fit:contain;display:block}
+p.body{letter-spacing:-.01em;text-wrap:pretty}
+h1+p.body{margin-top:44px}
+.hook p.body,.cover .sub{font-size:44px}
+.action{font-size:38px;font-weight:700;letter-spacing:-.02em;margin-top:30px;color:var(--emphasis)}
+.footer,.sub{font-size:34px;margin:28px 0}
+pre,.example{font:500 36px/1.4 var(--code);margin-top:40px;white-space:pre-wrap;padding:32px;border:2px solid var(--jade);border-radius:18px;background:var(--paper);color:var(--ink)}
+.frame{margin-top:36px;overflow:hidden;border-radius:18px}
+.frame img{width:100%;max-height:560px;object-fit:contain;display:block}
+.quote p.body{font-size:50px;border-left:8px solid var(--emphasis);padding-left:36px}
+.overlay{background:transparent;justify-content:flex-end;padding:0 164px 430px 80px}
+.overlay main{width:fit-content;max-width:100%;background:var(--bg);border-radius:18px;padding:22px 34px}
+.overlay p.body{font-size:52px;font-weight:700;text-wrap:balance}
 </style>
 </head>
-<body class="{{THEME}} {{KIND}}">
+<body class="{{KIND}} {{THEME}}">
 {{META}}
 <main>{{CONTENT}}</main>
 </body>
