@@ -1,0 +1,12 @@
+{
+  "series": "Pocket AI",
+  "slides": [
+    {"kind":"hook","theme":"blue","headline":"How AI fits\non your phone","diagram":"phone","body":"The 4-bit trick behind smaller models."},
+    {"kind":"point","theme":"paper","headline":"Start with 3 billion\nnumbers.","diagram":"weights","body":"A model learns numbers called weights. At 16 bits each, 3 billion weights take up 6 GB before you even run the model."},
+    {"kind":"point","theme":"night","headline":"Keep the count.\nCut the precision.","diagram":"bits","body":"Quantization maps each weight to a smaller set of values. With 4 bits, you get 16 possible codes per weight. Some detail gets lost."},
+    {"kind":"point","theme":"mint","headline":"6 GB becomes\n1.5 GB.","diagram":"compare","body":"Same 3 billion weights. One quarter of the raw storage. Real files also include extra data, like the scales used to decode the weights."},
+    {"kind":"point","theme":"paper","headline":"Your phone still\nneeds room.","diagram":"memory","body":"Running the model takes extra memory. For example, a chatbot can store past calculations in a KV cache that grows as you chat."},
+    {"kind":"cta","theme":"blue","headline":"The test I’d run\non a phone","diagram":"chat","body":"I’d compare peak memory after one message and after twenty, using the same model and settings.","action":"Follow for the offline AI test."}
+  ],
+  "cover":{"theme":"blue","headline":"How AI fits\non your phone","diagram":"phone"}
+}

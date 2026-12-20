@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:{{W}}px;height:{{H}}px;overflow:hidden}
+body{--ink:#10102e;--paper:#f2f2ff;--blue:#3933dc;--mint:#a1f8ce;--lilac:#b9b4ff;
+ background:var(--paper);color:var(--ink);font:500 46px/1.22 "DM Sans",Arial,sans-serif;
+ padding:0 80px;display:flex;flex-direction:column;justify-content:center;position:relative}
+body.mint,body.light{background:var(--mint)}
+body.night,body.dark{background:var(--ink);color:var(--paper)}
+body.blue{background:var(--blue);color:white}
+header,footer{position:absolute;left:80px;right:80px;display:flex;align-items:center;justify-content:space-between;font-size:32px;font-weight:600;letter-spacing:-.025em}
+header{top:60px}footer{bottom:62px;font-size:29px}
+header span:first-child{display:flex;align-items:center;gap:18px}
+.mark{display:inline-block;width:42px;height:32px;transform:skew(-23deg);background:currentColor;clip-path:polygon(0 0,42% 0,42% 100%,0 100%,0 0,60% 0,100% 0,100% 100%,60% 100%,60% 0)}
+header span:last-child{font:500 28px "IBM Plex Mono",Menlo,monospace}
+main{width:100%;overflow-wrap:break-word;flex-shrink:0}
+h1{font-weight:800;line-height:.99;letter-spacing:-.064em;white-space:pre-line;text-wrap:balance}
+.diagram{width:100%;display:block;margin:36px auto 30px}
+.hook .diagram,.cover .diagram{margin:30px auto 10px}
+p.body{letter-spacing:-.026em;text-wrap:pretty;line-height:1.22}
+h1+p.body{margin-top:50px}
+.hook p.body{font-size:44px;font-weight:500}
+.action{font-size:37px;letter-spacing:-.02em;margin-top:28px;font-weight:700;color:var(--mint)}
+.label,.footer,.sub,.handle{font-size:34px;margin:30px 0}
+pre,.example{font:400 37px/1.35 "IBM Plex Mono",Menlo,monospace;margin-top:42px;white-space:pre-wrap}
+.frame{margin-top:36px;overflow:hidden}.frame img{width:100%;max-height:560px;object-fit:contain;display:block}
+</style>
+</head>
+<body class="{{THEME}} {{KIND}}">
+{{META}}
+<main>{{CONTENT}}</main>
+</body>
+</html>

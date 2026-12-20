@@ -1,0 +1,43 @@
+approved: false
+verdict: READY
+slug: how-ai-fits-on-your-phone
+language_lead: en
+audience: tech_curious
+pillar: AI_EXPLAIN
+format: carousel
+series: Pocket AI
+episode: 1
+ai_concept: Weight quantization
+mobile_angle: A phone must fit working memory and the chat cache alongside model weights.
+evidence_type: calculation
+proof: "3,000,000,000 weights × bits per weight ÷ 8 bits per byte. Decimal GB, before overhead."
+limitation: Idealized weight storage only. No device benchmark or speed claim.
+hook_family: H7
+cta: follow
+trial_reel: false
+is_ai_generated: false
+distribution: organic
+experiment: baseline
+primary_metric: follows_per_1000
+caption: |
+  A 1.5 GB model can still be too big for your phone.
+
+  Take 3 billion weights. Store each one in 16 bits and the weights alone take 6 GB. At 4 bits, that drops to 1.5 GB. The trade-off is less precision, which can affect the answers.
+
+  That’s the raw math. The file has extra data, and the app needs memory while it runs. Even the length of your chat can matter.
+
+  Follow for the next test. I’ll turn off Wi-Fi and mobile data and try a fresh prompt.
+media:
+  - slides/01.jpg
+  - slides/02.jpg
+  - slides/03.jpg
+  - slides/04.jpg
+  - slides/05.jpg
+  - slides/06.jpg
+alt_text:
+  - "An illustrated stack of chips over a phone introduces 4-bit AI models."
+  - "An example grid of learned numbers. Three billion weights at 16 bits each need 6 decimal GB."
+  - "Sixteen blocks shrink to four. Four bits can represent 16 different codes per weight."
+  - "Proportional bars compare 6 GB at 16 bits, 3 GB at 8 bits and 1.5 GB at 4 bits, excluding overhead."
+  - "A schematic phone shares memory between model weights, a chat cache, working buffers, apps and the system. Areas are illustrative."
+  - "Two chat screens suggest comparing peak memory after one and twenty messages. The next planned test is offline AI."
