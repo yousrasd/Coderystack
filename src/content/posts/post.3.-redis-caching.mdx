@@ -3,7 +3,14 @@ title: "Avoiding Stale Data: Redis Caching Gotchas and the Right Way to Use Pipe
 image: "/post/covers/Post3-RedisCaching.png"
 authors: ["Yousra@Coderystack"]
 date: 2025-06-15T05:00:00Z
-description: "Prevent stale data in Redis: how to use Redis pipelines and transactions effectively when using redis as caching layer"
+meta_title: "Redis pipelines vs transactions for cache updates"
+description: "Redis pipelines cut network round trips. To keep other clients from reading a partially updated cache, group the writes in a transaction or Lua script."
+tags: ["backend"]
+resources:
+  - title: "Redis — Pipelining"
+    url: "https://redis.io/docs/latest/develop/using-commands/pipelining/"
+  - title: "Redis — Transactions and error handling"
+    url: "https://redis.io/docs/latest/develop/using-commands/transactions/"
 categories: ["redis", "caching", "server"]
 type: "post"
 draft: false

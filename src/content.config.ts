@@ -1,4 +1,5 @@
-import { z, defineCollection } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 const postCollection = defineCollection({
@@ -7,8 +8,10 @@ const postCollection = defineCollection({
     id: z.string().optional(),
     title: z.string(),
     meta_title: z.string().optional(),
-    description: z.string().optional(),
-    date: z.date().optional(),
+    description: z.string().min(1),
+    date: z.date(),
+    updated: z.date().optional(),
+    resources: z.array(z.object({ title: z.string(), url: z.url({ protocol: /^https?$/ }) })).optional(),
     image: z.string().optional(),
     authors: z.array(z.string()).default(["admin"]),
     categories: z.array(z.string()).default(["others"]),

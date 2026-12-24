@@ -1,0 +1,6 @@
+# Keep the growth workflow and local design exports out of the website.
+/growth-engine/
+/output/
+/work/
+/_tmp_unzip/
+/.obsidian/

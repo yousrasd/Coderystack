@@ -1,0 +1,24 @@
+---
+import Base from "@/layouts/Base.astro";
+import Posts from "@/components/Posts.astro";
+import { blogTitle, blogDescription, getPublishedPosts } from "@/utils/blog";
+
+export const prerender = true;
+const posts = await getPublishedPosts();
+---
+<Base title={`${blogTitle} blog • CoderyStack`} description={blogDescription} posts={posts}>
+  <section class="wrap archive">
+    <h1>Blog</h1>
+    <div class="intro">
+      <p>Notes on Kotlin, backend engineering, AI and building Fisky by <a href="/about" rel="author">Yousra Saidani</a>.</p>
+      <a href="/rss.xml" type="application/rss+xml">RSS feed</a>
+    </div>
+    <Posts posts={posts} heading="h2" />
+  </section>
+</Base>
+<style>
+  .archive {max-width: 68rem; padding-block: 4rem 7rem}
+  h1 {font-size: clamp(2.65rem, 5.5vw, 4.25rem); line-height: 1; letter-spacing: -.055em; font-weight: 700; margin-bottom: 1.25rem}
+  .intro {display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 2rem; color: var(--muted); font-size: 1.1rem}
+  .intro a {color: var(--accent); text-decoration: underline; text-underline-offset: .2em}
+</style>

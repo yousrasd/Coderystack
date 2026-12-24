@@ -1,46 +1,78 @@
 ---
-// Rendered when a post is clicked
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import Post from "@/components/Post";
+import PostComments from "@/components/PostComments.astro";
+import { absoluteUrl, author, getPublishedPosts, relatedPosts } from "@/utils/blog";
 
 export const prerender = true;
 
-import Base from "@/layouts/Base.astro";
-import { render } from "astro:content";
-import { getSinglePage } from "@/utils/contentParser.astro";
-import Post from "@/components/Post";
-import PostComments from "@/components/PostComments.astro";
-
 export async function getStaticPaths() {
-  const posts = await getSinglePage("posts" as any);
-
-  const paths = posts.map((post: any) => ({
-    params: {
-      single: post.id,
-    },
-    props: { post },
+  const posts = await getPublishedPosts();
+  return posts.map(post => ({
+    params: { single: post.id },
+    props: { post, related: relatedPosts(post, posts) },
   }));
-
-  return paths;
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, related } = Astro.props;
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth === 2);
+const { image, resources, title, meta_title, description } = post.data;
+const cover = image?.startsWith("/") && !existsSync(resolve("public", "." + image))
+  ? undefined
+  : image;
 ---
 
-<Base>
-  <section class="max-w-3xl mx-auto px-5 md:px-12 py-10 md:py-16">
-    <Post
-      post={{
-        id: post?.id,
-        slug: post?.id,
-        body: post?.body,
-        showFullPost: true,
-        ...post?.data,
-      }}
-      client:idle
-    />
-    <div class="markdown">
-      <Content />
-    </div>
+<Base title={`${meta_title || title} • CoderyStack`} description={description} post={post} cover={cover}>
+  <div class="max-w-3xl mx-auto px-5 md:px-12 py-10 md:py-16">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">CoderyStack</a><span aria-hidden="true">/</span><a href="/blog">Blog</a>
+    </nav>
+    <article>
+      <Post
+        post={{ ...post.data, id: post.id, slug: post.id, showFullPost: true, image: cover }}
+        author={author}
+        postUrl={absoluteUrl(`/posts/${post.id}`)}
+        client:idle
+      />
+      {sections.length >= 3 && (
+        <details>
+          <summary>On this page</summary>
+          <ul>
+            {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+          </ul>
+        </details>
+      )}
+      <div class="markdown">
+        <Content />
+      </div>
+      {resources && resources.length > 0 && (
+        <section class="reading">
+          <h2>Further reading</h2>
+          <ul>{resources.map(({ title, url }) => <li><a href={url}>{title}</a></li>)}</ul>
+        </section>
+      )}
+    </article>
+    {related.length > 0 && (
+      <nav aria-label="Related posts" class="reading">
+        <h2>Related posts</h2>
+        <ul>{related.map(({ id, data }) => <li><a href={`/posts/${id}`}>{data.title}</a></li>)}</ul>
+      </nav>
+    )}
     <PostComments />
-  </section>
+  </div>
 </Base>
+<style>
+  .crumbs {display: flex; gap: .7rem; font-size: .95rem; color: var(--muted)}
+  .crumbs a:hover {text-decoration: underline}
+  details {margin-bottom: 2rem; border-block: 1px solid var(--line); padding: 1rem 0}
+  summary {cursor: pointer; font-weight: 600}
+  .reading {border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.75rem}
+  .reading h2 {font-weight: 700; font-size: 1.35rem; letter-spacing: -.025em}
+  li {margin-top: .7rem}
+  li a {color: var(--accent); text-decoration: underline; text-underline-offset: .2em}
+  .markdown :global(h2) {scroll-margin-top: 1.5rem}
+</style>

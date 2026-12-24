@@ -1,0 +1,57 @@
+---
+import ThemeSwitcher from "./ThemeSwitcher";
+
+const path = Astro.url.pathname;
+const links = [
+  { name: "Projects", url: "/#projects", current: false },
+  { name: "Blog", url: "/blog", current: /^\/(blog|posts|page|category)/.test(path) },
+  { name: "About", url: "/about", current: path.startsWith("/about") },
+];
+---
+
+<header class="site-header">
+  <nav class="wrap nav-inner" aria-label="Main">
+    <a class="brand" href="/">
+      <img class="dark:hidden" src="/brand/coderystack-light.svg" alt="CoderyStack" width="182" height="38" />
+      <img class="hidden dark:block" src="/brand/coderystack-dark.svg" alt="CoderyStack" width="182" height="38" />
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="main-links" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M2 6H22M2 12H22M2 18H22"/>
+      </svg>
+    </button>
+    <ul class="site-links" id="main-links">
+      {links.map(({ name, url, current }) => (
+        <li><a href={url} aria-current={current ? "page" : undefined}>{name}</a></li>
+      ))}
+    </ul>
+    <ThemeSwitcher client:only="react" />
+  </nav>
+</header>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const menu = document.querySelector<HTMLButtonElement>(".menu-toggle")!;
+    const bar = menu.closest("nav")!;
+    const setOpen = (open: boolean) => {
+      menu.setAttribute("aria-expanded", String(open));
+      bar.classList.toggle("open", open);
+    };
+    menu.onclick = () => setOpen(!bar.classList.contains("open"));
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    document.addEventListener("click", (e) => {
+      if (!menu.contains(e.target as Node)) setOpen(false);
+    }, options);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && bar.classList.contains("open")) {
+        setOpen(false);
+        menu.focus();
+      }
+    }, options);
+    bar.addEventListener("focusout", (e) => {
+      if (!bar.contains(e.relatedTarget as Node)) setOpen(false);
+    });
+    document.addEventListener("astro:before-swap", () => controller.abort(), { once: true });
+  });
+</script>

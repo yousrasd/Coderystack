@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { load } from "cheerio";
+import sharp from "sharp";
+
+const root = ".vercel/output/static";
+const origin = "https://www.coderystack.com";
+const read = path => readFileSync(root + path, "utf8");
+const html = path => load(read(path === "/" ? "/index.html" : path + "/index.html"));
+const xml = path => load(read(path), { xml: true });
+const values = nodes => nodes.toArray().map(node => node.children[0].data);
+const map = xml("/sitemap.xml");
+const feed = xml("/rss.xml");
+const urls = values(map("urlset > url > loc"));
+const blog = html("/blog");
+const posts = blog("main .post-link").toArray().map(a => origin + a.attribs.href);
+const index = read("/llms.txt");
+
+assert.ok(posts.length > 0);
+assert.equal(new Set(urls).size, urls.length);
+assert.ok(read("/robots.txt").includes(`Sitemap: ${origin}/sitemap.xml`));
+assert.deepEqual(urls.filter(url => url.startsWith(origin + "/posts/")), posts);
+assert.deepEqual(values(feed("channel > item > guid")), posts);
+assert.deepEqual(readdirSync(root + "/posts").map(id => origin + "/posts/" + id).sort(), [...posts].sort());
+assert.match(load(read("/404.html"))('meta[name="robots"]').attr("content"), /noindex/);
+
+const titles = new Set();
+const descriptions = new Set();
+for (const url of urls) {
+  const { pathname, origin: host } = new URL(url);
+  assert.equal(host, origin);
+  const $ = html(pathname);
+  const meta = key => $(`meta[name="${key}"], meta[property="${key}"]`).attr("content");
+  const title = $("head title").text();
+  const description = meta("description");
+  assert.ok(title && !titles.has(title), url);
+  assert.ok(description && !descriptions.has(description), url);
+  titles.add(title);
+  descriptions.add(description);
+  assert.equal($("main h1").length, 1, url);
+  assert.equal($('link[rel="canonical"]').length, 1, url);
+  assert.equal($('link[rel="canonical"]').attr("href"), url);
+  assert.equal($('link[type="application/rss+xml"]').attr("href"), origin + "/rss.xml");
+  assert.doesNotMatch(meta("robots"), /noindex/);
+  assert.equal(meta("og:url"), url);
+  assert.equal(meta("og:description"), description);
+  assert.equal(meta("twitter:image"), meta("og:image"));
+  const image = new URL(meta("og:image"));
+  assert.equal(image.origin, origin);
+  const { width, height } = await sharp(root + image.pathname).metadata();
+  assert.deepEqual([width, height], [1200, 630]);
+  const graph = JSON.parse($('head script[type="application/ld+json"]').text())["@graph"];
+  const entity = type => graph.find(node => node["@type"] === type);
+  if (pathname === "/blog") assert.deepEqual(entity("Blog").blogPost.map(p => p.url), posts);
+  if (!posts.includes(url)) continue;
+  assert.ok(index.includes(`](${url})`), url);
+  const article = entity("BlogPosting");
+  assert.equal(article.url, url);
+  assert.equal(article.headline, $("article h1").text());
+  assert.equal(article.description, description);
+  assert.equal(article.datePublished, $("article time").first().attr("datetime"));
+  assert.equal(entity("Person").name, $('article [rel="author"]').text());
+  assert.equal(article.author["@id"], entity("Person")["@id"]);
+  assert.equal(entity("BreadcrumbList").itemListElement.at(-1).item, url);
+  assert.ok($("article .markdown").text().trim(), url);
+  $("article details a").each((_, a) => {
+    const id = a.attribs.href.slice(1);
+    assert.equal($(`article h2[id="${id}"]`).length, 1, url + "#" + id);
+  });
+  $('main a[href^="/"], article img[src^="/"]').each((_, el) => {
+    const path = el.attribs.href ?? el.attribs.src;
+    assert.ok(existsSync(root + path.split("#")[0]), `${url} links to missing ${path}`);
+  });
+}
+console.log(`Checked ${urls.length} canonical pages and ${posts.length} articles, including feeds, metadata, links and social images.`);

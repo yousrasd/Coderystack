@@ -1,12 +1,12 @@
 {
   "site": {
-    "title": "Coderystack",
+    "title": "CoderyStack",
     "copyright": "© CoderyStack | 2024",
-    "logo": "/logo.svg",
-    "logo_dark": "/logo_dark.svg",
-    "logo_width": "197px",
-    "logo_height": "31px",
-    "logo_text": "Coderystack"
+    "logo": "/brand/coderystack-light.svg",
+    "logo_dark": "/brand/coderystack-dark.svg",
+    "logo_width": "182px",
+    "logo_height": "38px",
+    "logo_text": "CoderyStack"
   },
   "settings": {
     "pagination": 6,

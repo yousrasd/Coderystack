@@ -33,7 +33,7 @@ export default {
 
 		},
 		fontFamily: {
-			sans: ["Lato", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+			sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
 			mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 			poppins: ["Poppins", "sans-serif"],
 		},

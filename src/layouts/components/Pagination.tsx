@@ -17,7 +17,7 @@ export default function Pagination(props: any) {
           ? "text-primary-color font-medium"
           : "text-text-meta dark:text-text-meta-dark hover:text-text-heading dark:hover:text-text-heading-dark"
       }`}
-      href={page == 1 ? "/" : `/page/${page}`}
+      href={page == 1 ? "/blog" : `/page/${page}`}
     >
       <span>{page}</span>
     </a>
@@ -27,7 +27,7 @@ export default function Pagination(props: any) {
     <div className="flex flex-row items-center font-mono">
       {activePage > 1 && (
         <a
-          href={activePage == 2 ? "/" : `/page/${activePage - 1}`}
+          href={activePage == 2 ? "/blog" : `/page/${activePage - 1}`}
           className="text-text-meta dark:text-text-meta-dark hover:text-text-heading dark:hover:text-text-heading-dark mr-2"
         >
           <MdChevronLeft size={20} />

@@ -3,7 +3,11 @@ title: "Kotlin Basics: Variables, Data Types, Control Flow, Functions"
 image: "/post/covers/Post2-KotlinBasics.png"
 authors: ["Yousra@Coderystack"]
 date: 2024-11-12T05:00:00Z
-description: "Part 2 in the series of tutorials on Kotlin"
+meta_title: "Kotlin basics: variables, control flow and functions"
+description: "Write a Kotlin program step by step using val and var, basic types, if and when expressions, loops and functions."
+resources:
+  - title: "JetBrains — Kotlin basic syntax"
+    url: "https://kotlinlang.org/docs/basic-syntax.html"
 categories: ["kotlin"]
 type: "post"
 draft: false
@@ -57,7 +61,7 @@ val color = "green"
 With **val**, we can only use the assignment (=) operator once. 
 Attempting to assign a new value to a val variable will result in a compile-time error (an error that occurs during code compilation).
 
-<Picture src="/post/post2/valReassignment.png" alt="valReassignment" width="400" height="350"/>
+<Picture src="/post/post2/valReassignment.png" alt="Kotlin compiler error when reassigning a val" width="400" height="350"/>
 
 
 ### Variables - Null assignment
@@ -155,7 +159,7 @@ val doubleValue: Double = 2.718281828459045
 **Note:** Inserting a number outside the range of a specific type results in a compile-time error. 
 For example, trying to assign a number larger than 127 to a Byte variable will produce a compile-time error.
 
-<Picture src="/post/post2/byteWrongNumberRange.png" alt="byteRange" width="500" height="350"/>
+<Picture src="/post/post2/byteWrongNumberRange.png" alt="Kotlin compiler error for an integer outside the Byte range" width="500" height="350"/>
 
 
 <br/>

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   LinkedinShareButton,
   LinkedinIcon,
@@ -15,13 +15,14 @@ import { FiArrowUpRight } from "react-icons/fi";
 
 export interface PostProps {
   post: {
-    body: string;
+    body?: string;
     id?: string;
     slug?: string;
     title: string;
     meta_title?: string;
     description?: string;
     date?: Date;
+    updated?: Date;
     image?: string;
     authors: Array<string>;
     categories: Array<string>;
@@ -31,6 +32,8 @@ export interface PostProps {
     showFullPost: Boolean;
     embededCodeLanguage?: string;
   };
+  author?: string;
+  postUrl?: string;
   featured?: boolean;
   index?: number;
 }
@@ -44,19 +47,15 @@ const readingTime = (text: string) => {
 
 const formatDate = (date: Date) => {
   return new Date(date).toLocaleDateString("en-US", {
+    timeZone: "UTC",
     year: "numeric",
     month: "short",
     day: "numeric",
   });
 };
 
-const Post: React.FC<PostProps> = ({ post, featured = false, index = 1 }) => {
-  const [postUrl, setPostUrl] = useState("");
-  const minutes = readingTime(post.body);
-
-  useEffect(() => {
-    setPostUrl(window.location.href);
-  }, []);
+const Post: React.FC<PostProps> = ({ post, author, postUrl, featured = false, index = 1 }) => {
+  const minutes = readingTime(post.body ?? "");
 
   useEffect(() => {
     if (
@@ -160,13 +159,13 @@ const Post: React.FC<PostProps> = ({ post, featured = false, index = 1 }) => {
   }
 
   return (
-    <div className="mx-auto max-w-3xl py-8 md:py-12">
-      <article>
-        {post.date && (
-          <p className="mb-5 font-mono text-sm text-secondary-color">
-            {formatDate(post.date)}
-          </p>
-        )}
+    <div className="mx-auto max-w-3xl py-7">
+      <header>
+        <p className="mb-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary-color">
+          <a href="/about" rel="author" className="underline underline-offset-4">{author}</a>
+          {post.date && <time dateTime={post.date.toISOString()}>{formatDate(post.date)}</time>}
+          {post.updated && <time dateTime={post.updated.toISOString()}>Updated {formatDate(post.updated)}</time>}
+        </p>
         <h1 className="mb-7 text-4xl font-black leading-[1.05] text-text-heading dark:text-text-heading-dark md:text-6xl">
           {post.title}
         </h1>
@@ -195,7 +194,7 @@ const Post: React.FC<PostProps> = ({ post, featured = false, index = 1 }) => {
             className="mx-auto mb-8 w-full max-w-lg rounded-lg border border-border-color shadow-soft-line dark:border-border-color-dark"
           />
         )}
-      </article>
+      </header>
       <SocialShare postUrl={postUrl} />
     </div>
   );

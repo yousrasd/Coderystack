@@ -1,92 +1,39 @@
 ---
-import { AstroFont } from "astro-font";
 import { ClientRouter } from "astro:transitions";
-
-import Header from "@/components/Header";
+import type { ComponentProps } from "astro/types";
+import SEO from "@/components/SEO.astro";
+import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import GoogleAnalytics from "@/components/GoogleAnalytics.astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
-
 import "@/styles/main.scss";
-import config from "@/config/config.json";
+import "@/styles/site.css";
 
-export const prerender = true;
-
-const PUBLIC_GA_TRACKER_ID =
-  import.meta.env.PUBLIC_GA_TRACKER_ID || import.meta.env.GA_TRACKER_ID;
+type Props = ComponentProps<typeof SEO>;
+const tracker = import.meta.env.PUBLIC_GA_TRACKER_ID || import.meta.env.GA_TRACKER_ID;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/brand/mark-light.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="generator" content={Astro.generator} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <title>{config.site.title}</title>
+    <SEO {...Astro.props} />
+    <meta name="theme-color" content="#fafcf9" />
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/dm-sans.ttf" crossorigin />
     <ClientRouter />
-
-    <AstroFont
-      config={[
-        {
-          src: [],
-          name: "Lato",
-          googleFontsURL:
-            "https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap",
-          preload: true,
-          display: "swap",
-          selector: "body",
-          fallback: "sans-serif",
-        },
-        {
-          src: [],
-          name: "IBM Plex Mono",
-          googleFontsURL:
-            "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap",
-          preload: true,
-          display: "swap",
-          selector: ".font-mono, code, pre",
-          fallback: "monospace",
-        },
-      ]}
-    />
-
-    <GoogleAnalytics measurementId={PUBLIC_GA_TRACKER_ID} />
+    <script is:inline data-astro-rerun>
+      document.documentElement.classList.toggle("dark", localStorage.getItem("theme") === "dark");
+    </script>
+    {tracker && <GoogleAnalytics measurementId={tracker} />}
   </head>
   <body class="flex flex-col min-h-screen bg-bg-primary text-text-heading antialiased dark:bg-bg-primary-dark dark:text-text-heading-dark">
-    <Header client:only="react" />
+    <Header />
     <main class="flex-grow">
       <slot />
     </main>
     <Footer />
     <SpeedInsights />
   </body>
-  
-  <script>
-    // get currently saved theme
-    const theme = (() => {
-      if (
-        typeof localStorage !== "undefined" &&
-        localStorage.getItem("theme")
-      ) {
-        return localStorage.getItem("theme") || "light";
-      }
-      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        return "dark";
-      }
-      return "light";
-    })();
-
-    // toggle the dark mode
-    if (theme === "light") {
-      document.documentElement.classList.remove("dark");
-    } else {
-      document.documentElement.classList.add("dark");
-    }
-    // save the theme
-    window.localStorage.setItem("theme", theme);
-  </script>
 </html>

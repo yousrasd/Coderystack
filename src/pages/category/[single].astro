@@ -1,32 +1,27 @@
 ---
-// Rendered when a post is clicked
+import Base from "@/layouts/Base.astro";
+import Category from "@/components/categories/Category";
+import { getPublishedPosts } from "@/utils/blog";
 
 export const prerender = true;
 
-import { getCollection } from "astro:content";
-import Base from "@/layouts/Base.astro";
-import { getPostsForCategory } from "@/utils/contentParser.astro";
-import Category from "@/components/categories/Category";
-
 export async function getStaticPaths() {
-  const posts = await getCollection("posts" as any);
-
-  const allCategories = posts.flatMap((p: any) => p.data["categories"]) || [];
-  const categories = [...new Set(allCategories)];
-
-  const paths = categories.map((category: any) => ({
+  const posts = await getPublishedPosts();
+  const categories = new Set(posts.flatMap(post => post.data.categories));
+  return [...categories].map(category => ({
     params: { single: category },
-    props: { category },
+    props: {
+      category,
+      posts: posts.filter(post => post.data.categories.includes(category))
+        .map(({ id, data, body }) => ({
+          ...data, id, slug: id, body: body ?? "", showFullPost: false,
+        })),
+    },
   }));
-  return paths;
 }
 
-const { category } = Astro.props;
-
-const posts = await getPostsForCategory(category);
-
+const { category, posts } = Astro.props;
 ---
-
-<Base>
+<Base title={`Posts about ${category} • CoderyStack`} description={`Articles about ${category} by Yousra Saidani.`} noindex>
   <Category category={category} posts={posts} />
 </Base>

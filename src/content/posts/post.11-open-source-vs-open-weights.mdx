@@ -1,0 +1,83 @@
+---
+title: "Open Source vs Open Weights: What's Actually Being Released?"
+image: "/post/post11/coderystack-open-source-vs-open-weights.png"
+authors: ["Yousra@Coderystack"]
+date: 2026-11-15T09:00:00Z
+meta_title: "Open source vs. open weights in AI"
+description: "Open weights let you download a trained model. Open-source AI also gives you code, details about the training data and the freedom to modify and share the model."
+resources:
+  - title: "Open Source Initiative — The Open Source AI Definition"
+    url: "https://opensource.org/ai/open-source-ai-definition"
+tags: ["AI", "terminology", "models"]
+categories: ["AI", "terminology", "models"]
+type: "post"
+draft: false
+showInDevMode: false
+---
+
+
+You will often hear models like Llama, DeepSeek or Qwen described as "open source AI". Sometimes people say a model has "open weights" instead.
+
+These two terms sound similar, but they describe very different levels of openness.
+
+The simplest way I think about the distinction is:
+
+**Open weights tells you the trained model is downloadable. Open source tells you everything needed to rebuild it is available too.**
+
+
+## What are weights, again?
+
+A quick refresher. A model's weights are the numbers it learned during training. Training adjusts billions or trillions of these numbers until the model behaves the way its creators want.
+
+The weights *are* the model. Once training is done, the weights are the expensive part. Everything else is machinery built around them.
+
+
+## What is an open-weight model?
+
+An open-weight model is one where the trained weights are published and downloadable.
+
+With the weights, you can:
+
+* run the model yourself, on your own hardware
+* fine-tune it on your own data
+* avoid paying per-token fees to an API provider
+* keep your data private, since nothing leaves your machine
+
+What you usually do *not* get:
+
+* the training data
+* the training code and recipe
+* the compute that was used
+
+So an open-weight model gives you the finished result of the training process, not the process itself.
+
+
+## What is an open-source model?
+
+In the strict sense, open source means the full source is available: the code, the data, and the recipe, under a license that meets the Open Source Initiative's definition.
+
+Very few large language models meet that bar today.
+
+Many models marketed as "open source" are actually open-weight models released under custom licenses. Meta's Llama models are a well-known example: the weights are downloadable, but the Llama license has conditions that keep it from being open source in the official sense. Other models, such as Mistral 7B, DeepSeek R1 and OLMo, were released under permissive licenses like Apache 2.0 or MIT, which is much closer to what "open source" traditionally means.
+
+
+## Why does the distinction matter?
+
+For a practitioner, the practical questions are:
+
+**Can I download and run this model myself?** If yes, it is open weight.
+
+**Can I freely use, modify and redistribute it, including commercially?** That depends on the license, and this is where open source and open weights diverge.
+
+**Could I reproduce the training from scratch?** Almost never, for any major model today.
+
+
+## Some final thoughts
+
+"Open" exists on a spectrum:
+
+* **Closed models** (GPT, Claude): available only through an API, under the provider's terms
+* **Open-weight models** (Llama, Qwen): downloadable weights, with varying license conditions
+* **Genuinely open models** (OLMo, Pythia): weights, data and training code published under permissive licenses
+
+When you see a model described as "open source", it is worth asking the follow-up question: open *what*, exactly?

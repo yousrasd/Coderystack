@@ -1,0 +1,76 @@
+---
+title: "Quantization: How Huge Models Fit on Your Laptop"
+image: "/post/post12/coderystack-quantization.png"
+authors: ["Yousra@Coderystack"]
+date: 2026-11-15T09:00:00Z
+meta_title: "What is LLM quantization? 4-bit vs. 16-bit weights"
+description: "Quantization stores model weights using fewer bits. For 70 billion weights, going from 16 to 4 bits cuts raw storage from 140 GB to 35 GB before overhead."
+resources:
+  - title: "Hugging Face — Quantization overview"
+    url: "https://huggingface.co/docs/transformers/quantization/overview"
+tags: ["AI", "terminology", "models"]
+categories: ["AI", "terminology", "models"]
+type: "post"
+draft: false
+showInDevMode: false
+---
+
+
+When you read that a 70-billion-parameter model can "run on your laptop", the technology making that possible is almost always quantization.
+
+
+## What is quantization?
+
+A model's weights are numbers. During and after training, those numbers are usually stored at high precision, commonly 16 bits per weight.
+
+**Quantization means reducing the precision of those numbers.** Instead of storing each weight as a 16-bit number, you store it as an 8-bit number, or even a 4-bit number.
+
+A simple analogy: rounding prices. Saying something costs "about 50 dollars" instead of "$49.87" loses a little information, but the number is much easier to store and work with. Quantization does the same thing to a model's weights: slight loss of detail, big savings in storage and speed.
+
+
+## Why bother?
+
+Precision determines size. A model with 70 billion parameters:
+
+* at 16 bits per weight: roughly 140 GB
+* at 4 bits per weight: roughly 35-40 GB
+
+That difference is the difference between needing a professional server and needing a high-end laptop.
+
+Quantization gives you:
+
+* smaller file sizes, so models fit on consumer hardware
+* less memory usage, since fewer bits must be held in RAM or GPU memory
+* faster inference, since lower-precision math is cheaper
+* lower serving costs, which matters when you run models for many users
+
+
+## What do you lose?
+
+Lower precision means slightly less accurate weights, which can mean slightly worse answers. In practice:
+
+* 8-bit quantization is often almost indistinguishable from the original model
+* 4-bit quantization is noticeably compressed, but modern techniques keep the quality loss surprisingly small
+* going lower than that starts to visibly hurt
+
+So quantization is a dial: turn it toward smaller size and faster runs, or toward higher quality.
+
+
+## Vocabulary you will see
+
+When you download local models from places like Ollama, you will run into terms like:
+
+* **FP16 / BF16**: the full-precision formats, the starting point
+* **INT8 / INT4**: 8-bit and 4-bit quantized weights
+* **GGUF**: a popular file format for quantized models, used by llama.cpp and Ollama
+* **q4_K_M, q8_0**: labels for specific quantization recipes and levels. The "q4" means 4-bit
+* **GPTQ, AWQ**: other quantization methods
+
+You will also see quantization in hosted contexts. OpenRouter lets you route requests by quantization, and the cheaper variants of models offered by API providers are often quantized versions.
+
+
+## Some final thoughts
+
+Quantization does not change what a model knows. It changes how compactly that knowledge is stored.
+
+It is the main reason "local AI" went from a research curiosity to something anyone can try in an afternoon. And it is one of those terms that, once you understand it, explains a whole category of products and settings you have probably already seen.

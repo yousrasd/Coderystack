@@ -1,0 +1,96 @@
+---
+import config from "@/config/config.json";
+import { absoluteUrl, author, topics, type Post } from "@/utils/blog";
+
+interface Props {
+  title?: string;
+  description?: string;
+  post?: Post;
+  cover?: string;
+  posts?: Post[];
+  noindex?: boolean;
+}
+
+const {
+  title = "CoderyStack • Yousra Saidani",
+  description = "Yousra Saidani, mobile and backend engineer and creator of Fisky. Explore my work and read my notes on Android, backend systems and AI.",
+  post, posts, cover, noindex,
+} = Astro.props;
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const canonical = absoluteUrl(path);
+const image = absoluteUrl(`/social/${post?.id ?? (posts ? "blog" : "site")}.png`);
+const authorUrl = absoluteUrl("/about");
+const blogUrl = absoluteUrl("/blog");
+const brand = config.site.title;
+const person = {
+  "@type": "Person", "@id": authorUrl + "#person", name: author,
+  url: authorUrl, jobTitle: "Mobile and backend engineer",
+  sameAs: [config.social.github, config.social.linkedin],
+};
+const website = {
+  "@type": "WebSite", "@id": absoluteUrl("/#website"),
+  url: absoluteUrl("/"), name: brand, author: { "@id": person["@id"] },
+};
+const blog = {
+  "@type": "Blog", "@id": blogUrl + "#blog", name: brand + " Blog",
+  url: blogUrl, author: { "@id": person["@id"] }, isPartOf: { "@id": website["@id"] },
+  description: posts ? description : undefined,
+  blogPost: posts?.map(({ id, data }) => ({
+    "@type": "BlogPosting", "@id": absoluteUrl(`/posts/${id}#article`),
+    url: absoluteUrl(`/posts/${id}`), headline: data.title, datePublished: data.date,
+    description: data.description, author: { "@id": person["@id"] },
+  })),
+};
+const graph: object[] = [website, person];
+if (posts || post) graph.push(blog);
+if (post) {
+  graph.push({
+    "@type": "BlogPosting", "@id": canonical + "#article", url: canonical,
+    mainEntityOfPage: canonical, headline: post.data.title, description,
+    datePublished: post.data.date, dateModified: post.data.updated,
+    image: cover ? [absoluteUrl(cover), image] : image, inLanguage: "en", keywords: topics(post),
+    author: { "@id": person["@id"] }, isPartOf: { "@id": blog["@id"] },
+  }, {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: brand, item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Blog", item: blogUrl },
+      { "@type": "ListItem", position: 3, name: post.data.title, item: canonical },
+    ],
+  });
+}
+if (path === "/about") graph.push({
+  "@type": "ProfilePage", url: canonical, name: title, description,
+  mainEntity: { "@id": person["@id"] },
+});
+const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={author} />
+<meta name="robots" content={noindex ? "noindex, follow" : "max-image-preview:large"} />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" type="application/rss+xml" title="CoderyStack Blog" href={absoluteUrl("/rss.xml")} />
+<meta property="og:site_name" content={brand} />
+<meta property="og:type" content={post ? "article" : "website"} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={post?.data.title ?? (posts ? "CoderyStack Blog" : "Yousra Saidani at CoderyStack")} />
+{post && (
+  <>
+    <meta property="article:author" content={authorUrl} />
+    <meta property="article:published_time" content={post.data.date.toISOString()} />
+    {post.data.updated && <meta property="article:modified_time" content={post.data.updated.toISOString()} />}
+    {topics(post).map(tag => <meta property="article:tag" content={tag} />)}
+  </>
+)}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@coderystack" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+{!noindex && <script is:inline type="application/ld+json" set:html={json} />}

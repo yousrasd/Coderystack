@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
+    "check:seo": "node scripts/check-seo.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -26,6 +27,7 @@
     "astro-font": "^1.1.0",
     "astro-icon": "^1.1.5",
     "astro-navbar": "^2.4.0",
+    "gsap": "^3.15.1",
     "marked": "^14.1.4",
     "nanostores": "^0.11.3",
     "react": "^18.3.1",
@@ -40,7 +42,9 @@
   },
   "devDependencies": {
     "@types/react-syntax-highlighter": "^15.5.13",
-    "sass": "^1.99.0"
+    "cheerio": "^1.2.0",
+    "sass": "^1.99.0",
+    "sharp": "^0.34.5"
   },
   "overrides": {
     "path-to-regexp": "^6.3.0",

@@ -1,0 +1,240 @@
+.portfolio {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+.portfolio h1,
+.portfolio h2,
+.portfolio h3 {
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 39%;
+  align-items: center;
+  column-gap: 2%;
+  padding-block: clamp(3rem, 5vw, 5rem) clamp(3.5rem, 5.5vw, 5rem);
+}
+.intro h1 {
+  font-size: clamp(2.65rem, 5.5vw, 4.5rem);
+  letter-spacing: -0.045em;
+}
+.intro h1 span {
+  position: relative;
+  display: inline-block;
+}
+.intro h1 svg {
+  position: absolute;
+  width: 100%;
+  height: 0.22em;
+  left: 0;
+  bottom: -0.09em;
+  color: #91e9c2;
+}
+.dark .intro h1 svg {
+  color: #43ad8b;
+}
+.intro p {
+  margin-block: 1.8rem 1.6rem;
+  font-size: clamp(1.14rem, 1.8vw, 1.35rem);
+  line-height: 1.55;
+  max-width: 37rem;
+  color: var(--muted);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro p a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.profiles,
+.profiles a,
+.project-links,
+.section-heading,
+.project-copy h3 {
+  display: flex;
+  align-items: center;
+}
+.profiles,
+.project-links {
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.profiles a {
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 550;
+  padding-block: 0.38rem;
+}
+.profiles a:hover {
+  color: var(--accent);
+}
+.portfolio h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.1rem);
+}
+#projects,
+#blog {
+  scroll-margin-top: 2rem;
+}
+.fisky {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  background: #fbedf1;
+  color: #251d25;
+  margin-top: 1.6rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+.dark .fisky {
+  background: #30232a;
+  color: #f3f4ff;
+}
+.project-copy {
+  padding: clamp(2rem, 4vw, 3.3rem) 0 clamp(2rem, 4vw, 3.3rem)
+    clamp(2rem, 4vw, 3.3rem);
+  align-self: center;
+}
+.project-copy h3 {
+  gap: 0.85rem;
+  font-size: 2.05rem;
+}
+.project-copy h3 img {
+  border-radius: 23%;
+}
+.project-copy p {
+  margin-block: 1.2rem 1.65rem;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: #5e4c54;
+  letter-spacing: -0.01em;
+  max-width: 26rem;
+}
+.dark .project-copy p {
+  color: #ecdae3;
+}
+.project-links,
+.section-heading a {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.project-links a,
+.section-heading a,
+.intro p a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+}
+.project-links a:hover {
+  color: #a42c5b;
+}
+.dark .project-links a:hover {
+  color: #ffc5da;
+}
+.product {
+  position: relative;
+  display: block;
+  min-height: 21rem;
+}
+.product:focus-visible {
+  outline-offset: -5px;
+}
+.product img {
+  position: absolute;
+  top: 14%;
+  width: min(65%, 17rem);
+  left: 50%;
+  border: 6px solid #121322;
+  border-radius: 17% / 8%;
+  box-shadow:
+    0 0 0 2px #9294a1,
+    0 1.2rem 3rem #2d336a29;
+  transform: translateX(-50%) rotate(7deg);
+}
+#blog {
+  margin-top: clamp(4rem, 7vw, 6rem);
+}
+.section-heading {
+  justify-content: space-between;
+  margin-bottom: 1.6rem;
+}
+.section-heading a {
+  color: var(--accent);
+}
+@media (max-width: 740px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr) 34%;
+    padding-block: 3rem 3.5rem;
+  }
+  .intro p {
+    margin-block: 1.4rem 1.1rem;
+  }
+  .fisky {
+    grid-template-columns: 1fr;
+  }
+  .project-copy {
+    padding: 2rem 1.5rem 0;
+  }
+  .project-copy p {
+    max-width: 32rem;
+    font-size: 1.05rem;
+  }
+  .product {
+    min-height: 17rem;
+  }
+  .project-links {
+    gap: 0.85rem 1.25rem;
+    font-size: 0.93rem;
+  }
+  .product img {
+    width: min(63%, 15.5rem);
+    top: 17%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro h1 path {
+    stroke-dasharray: 1;
+    animation: underline-name 0.8s 0.14s cubic-bezier(0.22, 1, 0.36, 1)
+      backwards;
+  }
+  @keyframes underline-name {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .product img {
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .product:hover img {
+    transform: translate(-50%, -3%) rotate(3deg);
+  }
+}
+
+@media (max-width: 570px) {
+  .intro {
+    grid-template-columns: 1fr 29%;
+    gap: 0;
+  }
+  .intro-copy {
+    display: contents;
+  }
+  .intro h1 {
+    font-size: clamp(1.85rem, 7.9vw, 2.65rem);
+  }
+  .intro .stack-art {
+    grid-area: 1 / 2;
+    width: 120%;
+    margin-right: -10%;
+  }
+  .intro p,
+  .profiles {
+    grid-column: 1 / -1;
+  }
+  .intro p {
+    margin-top: 1rem;
+  }
+}
