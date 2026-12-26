@@ -2,6 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
+      "src": "^/sitemap\\.xml$",
+      "has": [{ "type": "host", "value": "agency.coderystack.com" }],
+      "dest": "/agency/sitemap.xml"
+    },
+    {
+      "src": "^/robots\\.txt$",
+      "has": [{ "type": "host", "value": "agency.coderystack.com" }],
+      "dest": "/agency/robots.txt"
+    },
+    {
       "src": "^/(?:index\\.html)?$",
       "has": [{ "type": "host", "value": "agency.coderystack.com" }],
       "dest": "/agency/landing.html"

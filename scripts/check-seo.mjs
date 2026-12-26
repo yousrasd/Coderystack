@@ -19,6 +19,20 @@ const index = read("/llms.txt");
 assert.ok(posts.length > 0);
 assert.equal(new Set(urls).size, urls.length);
 assert.ok(read("/robots.txt").includes(`Sitemap: ${origin}/sitemap.xml`));
+// Vercel selects these static files by hostname before the Astro routes run.
+const agency = "https://agency.coderystack.com";
+const { routes } = JSON.parse(readFileSync("vercel.json", "utf8"));
+for (const file of ["robots.txt", "sitemap.xml"]) {
+  const route = routes.find(r => r.dest === "/agency/" + file);
+  assert.ok(route, `Missing agency route for ${file}`);
+  assert.deepEqual(route.has, [{ type: "host", value: new URL(agency).hostname }]);
+  assert.match("/" + file, new RegExp(route.src));
+}
+assert.equal(read("/agency/robots.txt").trim(), `Sitemap: ${agency}/sitemap.xml`);
+const agencyMap = xml("/agency/sitemap.xml");
+const agencyHome = load(read("/agency/landing.html"));
+assert.deepEqual(values(agencyMap("urlset > url > loc")), [agency + "/"]);
+assert.equal(agencyHome('link[rel="canonical"]').attr("href"), agency + "/");
 assert.deepEqual(urls.filter(url => url.startsWith(origin + "/posts/")), posts);
 assert.deepEqual(values(feed("channel > item > guid")), posts);
 assert.deepEqual(readdirSync(root + "/posts").map(id => origin + "/posts/" + id).sort(), [...posts].sort());
