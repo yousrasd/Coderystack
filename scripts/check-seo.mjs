@@ -33,6 +33,19 @@ const agencyMap = xml("/agency/sitemap.xml");
 const agencyHome = load(read("/agency/landing.html"));
 assert.deepEqual(values(agencyMap("urlset > url > loc")), [agency + "/"]);
 assert.equal(agencyHome('link[rel="canonical"]').attr("href"), agency + "/");
+for (const page of [html("/"), agencyHome]) {
+  const icon = page('head link[rel="icon"][type="image/png"][sizes="192x192"]');
+  assert.equal(icon.attr("href"), "/favicon.png");
+}
+const favicon = sharp(root + "/favicon.png");
+const iconInfo = await favicon.metadata();
+assert.deepEqual([iconInfo.format, iconInfo.width, iconInfo.height], ["png", 192, 192]);
+// Compare decoded pixels so a stale favicon cannot silently survive a rebrand.
+const mark = sharp(root + "/brand/mark-light.svg", { density: 288 }).resize(192, 192);
+const pixels = await favicon.ensureAlpha().raw().toBuffer();
+const expected = await mark.ensureAlpha().raw().toBuffer();
+const difference = pixels.reduce((sum, value, i) => sum + Math.abs(value - expected[i]), 0);
+assert.ok(difference / pixels.length < 2, "Favicon differs from brand mark");
 assert.deepEqual(urls.filter(url => url.startsWith(origin + "/posts/")), posts);
 assert.deepEqual(values(feed("channel > item > guid")), posts);
 assert.deepEqual(readdirSync(root + "/posts").map(id => origin + "/posts/" + id).sort(), [...posts].sort());
