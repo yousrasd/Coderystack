@@ -2,6 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
+      "src": "^/posts/?$",
+      "has": [{ "type": "host", "value": "www.coderystack.com" }],
+      "status": 301,
+      "headers": { "Location": "/blog" }
+    },
+    {
+      "src": "^/posts/post6-forced-to-code-without-ai/?$",
+      "has": [{ "type": "host", "value": "www.coderystack.com" }],
+      "status": 301,
+      "headers": { "Location": "/posts/post6-forced-to-code-without-ai-for-2-hours-what-i-learnt" }
+    },
+    {
       "src": "^/sitemap\\.xml$",
       "has": [{ "type": "host", "value": "agency.coderystack.com" }],
       "dest": "/agency/sitemap.xml"
