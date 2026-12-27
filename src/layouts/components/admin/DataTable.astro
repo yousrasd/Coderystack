@@ -1,0 +1,84 @@
+---
+type Column = { label: string; bar?: boolean; text?: boolean };
+type Props = {
+  title: string;
+  note?: string;
+  columns: Column[];
+  /** First cell is the row name; the rest line up with the remaining columns. */
+  rows: { cells: string[]; amount: number; href?: string }[];
+  empty: string;
+  filter?: string;
+};
+const { title, note, columns, rows, empty, filter } = Astro.props;
+const SHOWN = 10;
+const max = Math.max(1, ...rows.map(row => row.amount));
+---
+
+<section class="card" data-table data-shown={SHOWN}>
+  <header>
+    <h2>{title}</h2>
+    {filter && rows.length > SHOWN && <input type="search" placeholder={filter} aria-label={filter} />}
+  </header>
+  {note && <p class="note">{note}</p>}
+  {rows.length === 0 ? <p class="note">{empty}</p> : (
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>{columns.map(({ label, text }, i) => <th scope="col" class:list={{ num: i > 0 && !text }}>{label}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map(({ cells, amount, href }, index) => (
+            <tr hidden={index >= SHOWN}>
+              {cells.map((cell, i) => i === 0 ? (
+                <th scope="row">
+                  {href ? <a href={href} target="_blank" rel="noopener noreferrer">{cell}</a> : cell}
+                  {amount > 0 && <span class="bar" style={`width:${(amount / max) * 100}%`} />}
+                </th>
+              ) : <td class:list={{ num: !columns[i].text }}>{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  {rows.length > SHOWN && <button type="button" class="more">Show all {rows.length}</button>}
+</section>
+
+<style>
+  header {display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between}
+  input {font: inherit; font-size: .9rem; padding: .4rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: transparent; color: inherit}
+  .scroll {overflow-x: auto; margin-top: 1rem}
+  table {width: 100%; border-collapse: collapse; font-size: .95rem}
+  thead th {color: var(--muted); font-weight: 500; font-size: .85rem; white-space: nowrap}
+  th, td {text-align: left; padding: .5rem 0 .5rem 1.25rem; vertical-align: top}
+  th:first-child {padding-left: 0; min-width: 9rem}
+  tbody th {font-weight: 500; overflow-wrap: anywhere}
+  .num {text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap}
+  td:not(.num) {color: var(--muted); overflow-wrap: anywhere; min-width: 9rem}
+  tbody a:hover {text-decoration: underline}
+  .bar {display: block; height: 4px; min-width: 2px; margin-top: .35rem; border-radius: 0 4px 4px 0; background: var(--accent)}
+  .more {margin-top: 1rem; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: .25em}
+  [hidden] {display: none}
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-table]").forEach(card => {
+    const rows = [...card.querySelectorAll<HTMLTableRowElement>("tbody tr")];
+    const input = card.querySelector("input");
+    const more = card.querySelector<HTMLButtonElement>(".more");
+    const shown = Number(card.dataset.shown);
+    let all = false;
+    const update = () => {
+      const text = input?.value.trim().toLowerCase() ?? "";
+      rows.forEach((row, i) => {
+        row.hidden = text ? !row.textContent!.toLowerCase().includes(text) : !all && i >= shown;
+      });
+      if (more) {
+        more.hidden = Boolean(text);
+        more.textContent = all ? `Show top ${shown}` : `Show all ${rows.length}`;
+      }
+    };
+    input?.addEventListener("input", update);
+    more?.addEventListener("click", () => { all = !all; update(); });
+  });
+</script>

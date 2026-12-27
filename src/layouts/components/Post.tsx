@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect } from "react";
+import React from "react";
 import {
   LinkedinShareButton,
   LinkedinIcon,
@@ -56,19 +56,6 @@ const formatDate = (date: Date) => {
 
 const Post: React.FC<PostProps> = ({ post, author, postUrl, featured = false, index = 1 }) => {
   const minutes = readingTime(post.body ?? "");
-
-  useEffect(() => {
-    if (
-      post.showFullPost &&
-      typeof window !== "undefined" &&
-      typeof window.gtag === "function"
-    ) {
-      window.gtag("event", "page_view", {
-        page_title: post.title,
-        page_path: window.location.pathname,
-      });
-    }
-  }, []);
 
   if (!post.showFullPost) {
     if (featured) {
