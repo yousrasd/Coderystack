@@ -1,0 +1,193 @@
+---
+import DataTable from "@/components/admin/DataTable.astro";
+import VisitorsChart from "@/components/admin/VisitorsChart.astro";
+import { getSession, isConfigured } from "@/utils/admin/auth";
+import { getAnalytics, getSearch, type Range } from "@/utils/admin/google";
+import "@/styles/main.scss";
+import "@/styles/site.css";
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("X-Frame-Options", "DENY");
+
+const RANGES = [7, 28, 90, 365];
+const requested = Number(Astro.url.searchParams.get("days"));
+const days = RANGES.includes(requested) ? requested : 28;
+const session = getSession(Astro.cookies);
+const problem = {
+  denied: "That Google account isn't allowed to open this dashboard.",
+  failed: "The Google sign-in didn't finish. Please try again.",
+}[Astro.url.searchParams.get("error") ?? ""];
+
+// One source failing (a missing permission, say) must not hide the other.
+const load = async <T,>(work: Promise<T>) =>
+  work.then(data => ({ data, error: "" }), (error: Error) => ({ data: undefined, error: error.message }));
+const [analytics, search] = session
+  ? await Promise.all([load(getAnalytics(session.accessToken, days)), load(getSearch(session.accessToken, days))])
+  : [];
+const a = analytics?.data;
+const s = search?.data;
+
+const count = (n: number) => Math.round(n).toLocaleString("en-US");
+const percent = (n: number) => `${(n * 100).toFixed(1)}%`;
+const minutes = (n: number) => `${Math.floor(n / 60)}m ${Math.floor(n % 60)}s`;
+const span = ({ start, end }: Range) =>
+  [start, end].map(d => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })).join(" to ");
+const share = (n: number, total: number) => (total ? percent(n / total) : "0%");
+const change = (now: number, before: number) => (before ? ((now - before) / before) * 100 : undefined);
+const trend = (delta: number) =>
+  Math.abs(delta) < 0.5 ? "No change" : `${delta < 0 ? "↓" : "↑"} ${Math.abs(delta).toFixed(0)}%`;
+const path = (url?: string) => url?.replace("https://www.coderystack.com", "") ?? "";
+
+const visitorStats = a && [
+  { label: "Visitors", value: count(a.current.visitors), delta: change(a.current.visitors, a.previous.visitors) },
+  { label: "Sessions", value: count(a.current.sessions), delta: change(a.current.sessions, a.previous.sessions) },
+  { label: "Page views", value: count(a.current.views), delta: change(a.current.views, a.previous.views) },
+  { label: "Average visit", value: minutes(a.current.duration), delta: change(a.current.duration, a.previous.duration) },
+];
+const searchStats = s && [
+  { label: "Clicks from Google", value: count(s.current.clicks), delta: change(s.current.clicks, s.previous.clicks) },
+  { label: "Times shown", value: count(s.current.impressions), delta: change(s.current.impressions, s.previous.impressions) },
+  { label: "Click rate", value: percent(s.current.ctr), delta: change(s.current.ctr, s.previous.ctr) },
+  // A lower position is a better one, so the direction is flipped.
+  { label: "Average position", value: s.current.position.toFixed(1), delta: change(s.current.position, s.previous.position), lowerIsBetter: true },
+];
+const hiddenClicks = s ? s.current.clicks - s.keywordClicks : 0;
+const breakdown = (rows: { name: string; value: number; other: number }[]) => {
+  const total = rows.reduce((sum, row) => sum + row.value, 0);
+  return rows.map(({ name, value }) => ({ amount: value, cells: [name, count(value), share(value, total)] }));
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Dashboard • CoderyStack</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+    <script is:inline>
+      document.documentElement.classList.toggle("dark", localStorage.getItem("theme") === "dark");
+    </script>
+  </head>
+  <body>
+    {!session ? (
+      <main class="gate">
+        <img class="light" src="/brand/coderystack-light.svg" alt="CoderyStack" width="182" height="38" />
+        <img class="dark-only" src="/brand/coderystack-dark.svg" alt="CoderyStack" width="182" height="38" />
+        <h1>Dashboard</h1>
+        {problem && <p class="alert" role="alert">{problem}</p>}
+        {isConfigured()
+          ? <a class="button" href="/admin/login">Sign in with Google</a>
+          : <p class="note">The dashboard isn't set up yet.</p>}
+      </main>
+    ) : (
+      <main class="page">
+        <header class="top">
+          <a href="/" aria-label="CoderyStack home">
+            <img class="light" src="/brand/coderystack-light.svg" alt="" width="152" height="32" />
+            <img class="dark-only" src="/brand/coderystack-dark.svg" alt="" width="152" height="32" />
+          </a>
+          <form method="post" action="/admin/logout"><span class="note">{session.email}</span> <button>Sign out</button></form>
+        </header>
+
+        <div class="heading">
+          <h1>Dashboard</h1>
+          {a && <p class="note"><strong>{count(a.active)}</strong> active in the last 30 minutes</p>}
+        </div>
+        <nav class="ranges" aria-label="Period">
+          {RANGES.map(n => <a href={`/admin?days=${n}`} aria-current={n === days ? "true" : undefined}>{n === 365 ? "12 months" : `${n} days`}</a>)}
+        </nav>
+
+        <section class="group" aria-labelledby="visitors">
+          <h2 id="visitors" class="group-title">Visitors</h2>
+          {analytics?.error && <p class="alert" role="alert">Google Analytics couldn't be loaded: {analytics.error}</p>}
+          {a && visitorStats && (
+            <Fragment>
+              <p class="note">{span(a.range)}, compared with the {days} days before</p>
+              <dl class="stats">{visitorStats.map(({ label, value, delta }) => (
+                <div class="card">
+                  <dt>{label}</dt><dd>{value}</dd>
+                  {delta !== undefined && <dd class:list={["delta", { down: delta <= -0.5 }]}>{trend(delta)}</dd>}
+                </div>
+              ))}</dl>
+              <VisitorsChart daily={a.daily} />
+              <div class="pair">
+                <DataTable title="Countries" filter="Find a country" empty="No visitors in this period."
+                  columns={[{ label: "Country" }, { label: "Visitors" }, { label: "Share" }]} rows={breakdown(a.countries)} />
+                <div class="stack">
+                  <DataTable title="Where visits come from" empty="No visits in this period."
+                    columns={[{ label: "Source" }, { label: "Sessions" }, { label: "Share" }]} rows={breakdown(a.sources)} />
+                  <DataTable title="Devices" empty="No visitors in this period."
+                    columns={[{ label: "Device" }, { label: "Visitors" }, { label: "Share" }]} rows={breakdown(a.devices)} />
+                </div>
+              </div>
+              <DataTable title="Pages" filter="Find a page" empty="No page views in this period."
+                columns={[{ label: "Page" }, { label: "Views" }, { label: "Visitors" }]}
+                rows={a.pages.map(({ name, value, other }) => ({ amount: value, cells: [name, count(value), count(other)] }))} />
+            </Fragment>
+          )}
+        </section>
+
+        <section class="group" aria-labelledby="search">
+          <h2 id="search" class="group-title">Google search</h2>
+          {search?.error && <p class="alert" role="alert">Search Console couldn't be loaded: {search.error}</p>}
+          {s && searchStats && (
+            <Fragment>
+              <p class="note">{span(s.range)}. Google publishes search numbers two to three days late.</p>
+              <dl class="stats">{searchStats.map(({ label, value, delta, lowerIsBetter }) => (
+                <div class="card">
+                  <dt>{label}</dt><dd>{value}</dd>
+                  {delta !== undefined && <dd class:list={["delta", { down: lowerIsBetter ? delta >= 0.5 : delta <= -0.5 }]}>{trend(delta)}</dd>}
+                </div>
+              ))}</dl>
+              <DataTable title="Keywords" filter="Find a keyword" empty="No searches in this period."
+                note={hiddenClicks > 0 ? `${count(hiddenClicks)} of ${count(s.current.clicks)} clicks came from searches Google keeps private because few people made them.` : undefined}
+                columns={[{ label: "Keyword" }, { label: "Clicks" }, { label: "Shown" }, { label: "Click rate" }, { label: "Position" }, { label: "Main page", text: true }]}
+                rows={s.keywords.map(k => ({
+                  amount: k.clicks,
+                  cells: [k.query, count(k.clicks), count(k.impressions), percent(k.ctr), k.position.toFixed(1), path(k.page)],
+                }))} />
+            </Fragment>
+          )}
+        </section>
+      </main>
+    )}
+  </body>
+</html>
+
+<style is:global>
+  :root {--ink: 8 32 21}
+  .dark {--ink: 240 250 245}
+  body {background: var(--paper); color: rgb(var(--ink)); min-height: 100vh}
+  .card {border: 1px solid var(--line); border-radius: .75rem; padding: 1.25rem 1.5rem; min-width: 0}
+  .card h2 {font-weight: 700; font-size: 1.1rem}
+  .note {color: var(--muted); font-size: .9rem}
+</style>
+<style>
+  .page {width: min(92%, 70rem); margin-inline: auto; padding-block: 1.5rem 4rem}
+  .top, .heading, .top form {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem}
+  .top button {font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: .25em}
+  .heading {margin-top: 2.5rem}
+  h1 {font-size: 2.25rem; font-weight: 800; letter-spacing: -.03em}
+  .ranges {display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem}
+  .ranges a {padding: .45rem .95rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .9rem; font-weight: 550}
+  .ranges a:hover {border-color: var(--accent)}
+  .ranges a[aria-current], .button {background: var(--accent); border-color: var(--accent); color: var(--paper)}
+  .group {display: grid; gap: 1rem; margin-top: 3rem; min-width: 0}
+  .group-title {font-size: 1.5rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: -.75rem}
+  .stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem}
+  dt {color: var(--muted); font-size: .9rem}
+  dd {font-size: 1.9rem; font-weight: 650; letter-spacing: -.02em}
+  .delta {font-size: .9rem; font-weight: 600; letter-spacing: 0; color: var(--accent)}
+  .delta.down {color: rgb(var(--color-secondary))}
+  .pair {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; align-items: start}
+  .stack {display: grid; gap: 1rem; min-width: 0}
+  .alert {border: 1px solid rgb(var(--color-secondary)); border-radius: .5rem; padding: .75rem 1rem; overflow-wrap: anywhere}
+  .gate {min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 2rem; text-align: center}
+  .button {padding: .75rem 1.5rem; border-radius: .5rem; font-weight: 650}
+  .dark-only {display: none}
+  :global(.dark) .dark-only {display: block}
+  :global(.dark) .light {display: none}
+</style>

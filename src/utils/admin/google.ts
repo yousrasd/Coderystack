@@ -1,0 +1,151 @@
+import { getSecret } from "astro:env/server";
+
+export type Range = { start: string; end: string };
+type Row = { dimensionValues?: { value: string }[]; metricValues: { value: string }[] };
+type Report = { rows?: Row[] };
+type SearchRow = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
+
+const DAY = 86_400_000;
+const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** The last `days` full days ending `lag` days ago, plus the equal period before it. */
+export function periods(days: number, lag: number): { current: Range; previous: Range } {
+  const end = Date.now() - lag * DAY;
+  return {
+    current: { start: iso(end - (days - 1) * DAY), end: iso(end) },
+    previous: { start: iso(end - (2 * days - 1) * DAY), end: iso(end - days * DAY) },
+  };
+}
+
+function datesIn({ start, end }: Range) {
+  const dates: string[] = [];
+  for (let time = Date.parse(start); time <= Date.parse(end); time += DAY) dates.push(iso(time));
+  return dates;
+}
+
+async function call<T>(token: string, url: string, body?: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20_000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error?.message ?? `Google answered with status ${response.status}`);
+  return data;
+}
+
+const names = (values: string[]) => values.map(name => ({ name }));
+const numbers = (row?: Row) => row?.metricValues.map(({ value }) => Number(value)) ?? [];
+const label = (value: string) => (value === "(not set)" || !value ? "Unknown" : value);
+
+export async function getAnalytics(token: string, days: number) {
+  const property = getSecret("GA_PROPERTY_ID");
+  if (!property) throw new Error("GA_PROPERTY_ID is not set.");
+  const base = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(property)}`;
+  const { current, previous } = periods(days, 1);
+  const range = ({ start, end }: Range) => ({ startDate: start, endDate: end });
+  const top = (dimension: string, metrics: string[], limit: number) => ({
+    dateRanges: [range(current)],
+    dimensions: names([dimension]),
+    metrics: names(metrics),
+    orderBys: [{ metric: { metricName: metrics[0] }, desc: true }],
+    limit,
+  });
+  const totals = (period: Range) => ({
+    dateRanges: [range(period)],
+    metrics: names(["activeUsers", "sessions", "screenPageViews", "averageSessionDuration"]),
+  });
+  const batch = (requests: unknown[]) =>
+    call<{ reports: Report[] }>(token, `${base}:batchRunReports`, { requests });
+
+  const [first, second, live] = await Promise.all([
+    batch([
+      totals(current),
+      totals(previous),
+      {
+        dateRanges: [range(current)],
+        dimensions: names(["date"]),
+        metrics: names(["activeUsers", "sessions", "screenPageViews"]),
+        limit: 1000,
+      },
+      top("country", ["activeUsers", "sessions"], 250),
+      top("pagePath", ["screenPageViews", "activeUsers"], 100),
+    ]),
+    batch([top("sessionSource", ["sessions", "activeUsers"], 100), top("deviceCategory", ["activeUsers", "sessions"], 10)]),
+    call<Report>(token, `${base}:runRealtimeReport`, { metrics: names(["activeUsers"]) }),
+  ]);
+
+  const total = (report: Report) => {
+    const [visitors = 0, sessions = 0, views = 0, duration = 0] = numbers(report.rows?.[0]);
+    return { visitors, sessions, views, duration };
+  };
+  const list = (report: Report) =>
+    (report.rows ?? []).map(row => {
+      const [value = 0, other = 0] = numbers(row);
+      return { name: label(row.dimensionValues![0].value), value, other };
+    });
+  const [now, before, daily, countries, pages] = first.reports;
+  const [sources, devices] = second.reports;
+  // Analytics leaves out days without visits; the chart needs them as zeros.
+  const byDate = new Map((daily.rows ?? []).map(row => [row.dimensionValues![0].value, numbers(row)]));
+
+  return {
+    range: current,
+    active: numbers(live.rows?.[0])[0] ?? 0,
+    current: total(now),
+    previous: total(before),
+    daily: datesIn(current).map(date => {
+      const [visitors = 0, sessions = 0, views = 0] = byDate.get(date.replaceAll("-", "")) ?? [];
+      return { date, visitors, sessions, views };
+    }),
+    countries: list(countries),
+    pages: list(pages),
+    sources: list(sources),
+    devices: list(devices),
+  };
+}
+
+export async function getSearch(token: string, days: number) {
+  const api = "https://www.googleapis.com/webmasters/v3/sites";
+  const { siteEntry = [] } = await call<{ siteEntry?: { siteUrl: string; permissionLevel: string }[] }>(token, api);
+  const verified = siteEntry.filter(site => site.permissionLevel !== "siteUnverifiedUser").map(site => site.siteUrl);
+  const site = ["sc-domain:coderystack.com", "https://www.coderystack.com/"].find(url => verified.includes(url));
+  if (!site) throw new Error("This Google account has no access to coderystack.com in Search Console.");
+
+  // Search Console needs two to three days to finalise its numbers.
+  const { current, previous } = periods(days, 3);
+  const query = async (period: Range, dimensions: string[]) => {
+    const body = { startDate: period.start, endDate: period.end, dimensions, rowLimit: 5000 };
+    const { rows = [] } = await call<{ rows?: SearchRow[] }>(
+      token, `${api}/${encodeURIComponent(site)}/searchAnalytics/query`, body,
+    );
+    return rows;
+  };
+  const [now, before, queries, landings] = await Promise.all([
+    query(current, []),
+    query(previous, []),
+    query(current, ["query"]),
+    query(current, ["query", "page"]),
+  ]);
+
+  const pageFor = new Map<string, SearchRow>();
+  for (const row of landings) {
+    const best = pageFor.get(row.keys![0]);
+    if (!best || row.clicks > best.clicks || (row.clicks === best.clicks && row.impressions > best.impressions)) {
+      pageFor.set(row.keys![0], row);
+    }
+  }
+  const none = { clicks: 0, impressions: 0, ctr: 0, position: 0 };
+  return {
+    range: current,
+    current: now[0] ?? none,
+    previous: before[0] ?? none,
+    keywordClicks: queries.reduce((sum, row) => sum + row.clicks, 0),
+    keywords: queries
+      .map(({ keys, clicks, impressions, ctr, position }) => ({
+        query: keys![0], clicks, impressions, ctr, position, page: pageFor.get(keys![0])?.keys![1],
+      }))
+      .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions),
+  };
+}

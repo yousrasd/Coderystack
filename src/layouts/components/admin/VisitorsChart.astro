@@ -1,0 +1,110 @@
+---
+type Props = { daily: { date: string; visitors: number; sessions: number; views: number }[] };
+const { daily } = Astro.props;
+const count = (n: number) => n.toLocaleString("en-US");
+const day = (date: string) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+const peak = Math.max(4, ...daily.map(d => d.visitors));
+const power = 10 ** Math.floor(Math.log10(peak / 4));
+const step = [1, 2, 2.5, 5, 10].map(n => n * power).find(n => Number.isInteger(n) && n * 4 >= peak)!;
+const top = step * 4;
+const ticks = [0, 1, 2, 3, 4].map(n => n * step);
+const x = (i: number) => (daily.length < 2 ? 50 : (i / (daily.length - 1)) * 100);
+const y = (value: number) => 100 - (value / top) * 100;
+const line = daily.map((d, i) => `${i ? "L" : "M"}${x(i)} ${y(d.visitors)}`).join("");
+const marks = [0, 1, 2, 3].map(n => Math.round((n * (daily.length - 1)) / 3));
+---
+
+<section class="card">
+  <h2>Visitors per day</h2>
+  <div class="plot" tabindex="0" role="group" aria-label="Visitors per day. Use the left and right arrow keys to read each day." data-days={JSON.stringify(daily.map(d => [day(d.date), d.visitors, d.sessions, d.views]))} data-top={top}>
+    {ticks.map(tick => <span class="tick" style={`top:${y(tick)}%`}><i>{count(tick)}</i></span>)}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d={`${line}L100 100L0 100Z`} class="area" />
+      <path d={line} class="line" />
+    </svg>
+    <div class="cross" hidden><b></b></div>
+    <div class="tip" role="status" hidden></div>
+  </div>
+  <div class="dates" aria-hidden="true">{marks.map(i => <span>{day(daily[i].date)}</span>)}</div>
+  <details>
+    <summary>View as table</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Sessions</th><th scope="col">Page views</th></tr></thead>
+        <tbody>
+          {daily.toReversed().map(d => (
+            <tr><th scope="row">{day(d.date)}</th><td>{count(d.visitors)}</td><td>{count(d.sessions)}</td><td>{count(d.views)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<style>
+  .plot {position: relative; height: 15rem; margin: 1.75rem 0 0 3rem; touch-action: pan-y}
+  .tick {position: absolute; inset-inline: 0; border-top: 1px solid var(--line)}
+  .tick i {position: absolute; right: calc(100% + .6rem); transform: translateY(-50%); font-style: normal; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums}
+  svg {position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible}
+  .line {fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round}
+  .area {fill: var(--accent); opacity: .1}
+  .cross {position: absolute; inset-block: 0; width: 1px; background: var(--muted); pointer-events: none}
+  .cross b {position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper)}
+  .tip {position: absolute; top: 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--paper); box-shadow: 0 8px 24px #08201518; font-size: .85rem; color: var(--muted); white-space: nowrap; pointer-events: none}
+  .tip :global(strong) {color: rgb(var(--ink)); font-size: 1rem}
+  .dates {display: flex; justify-content: space-between; margin: .6rem 0 0 3rem; font-size: .8rem; color: var(--muted)}
+  details {margin-top: 1rem; font-size: .9rem}
+  summary {cursor: pointer; color: var(--accent); font-weight: 600}
+  .scroll {max-height: 18rem; overflow: auto; margin-top: .75rem}
+  table {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums}
+  th, td {padding: .35rem 0; text-align: right; font-weight: 400}
+  th:first-child {text-align: left}
+  thead th {color: var(--muted)}
+  [hidden] {display: none}
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".plot").forEach(plot => {
+    const days: [string, number, number, number][] = JSON.parse(plot.dataset.days!);
+    const cross = plot.querySelector<HTMLElement>(".cross")!;
+    const dot = cross.querySelector("b")!;
+    const tip = plot.querySelector<HTMLElement>(".tip")!;
+    let at = days.length - 1;
+    const show = (index: number) => {
+      at = Math.max(0, Math.min(days.length - 1, index));
+      const [date, visitors, sessions, views] = days[at];
+      const x = days.length < 2 ? 0.5 : at / (days.length - 1);
+      cross.hidden = tip.hidden = false;
+      cross.style.left = `${x * 100}%`;
+      dot.style.top = `${100 - (visitors / Number(plot.dataset.top)) * 100}%`;
+      const lines = ([["visitors", visitors], ["sessions", sessions], ["page views", views]] as const).map(([name, value]) => {
+        const row = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = value.toLocaleString("en-US");
+        row.append(strong, ` ${name}`);
+        return row;
+      });
+      tip.replaceChildren(date, ...lines);
+      tip.style.left = x < 0.5 ? `calc(${x * 100}% + 12px)` : "auto";
+      tip.style.right = x < 0.5 ? "auto" : `calc(${(1 - x) * 100}% + 12px)`;
+    };
+    const hide = () => { cross.hidden = tip.hidden = true; };
+    const point = (event: PointerEvent) => {
+      const box = plot.getBoundingClientRect();
+      show(Math.round(((event.clientX - box.left) / box.width) * (days.length - 1)));
+    };
+    plot.addEventListener("pointermove", point);
+    plot.addEventListener("pointerdown", point);
+    plot.addEventListener("pointerleave", hide);
+    plot.addEventListener("focus", () => show(at));
+    plot.addEventListener("blur", hide);
+    plot.addEventListener("keydown", event => {
+      const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      show(at + move);
+    });
+  });
+</script>

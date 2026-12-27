@@ -15,7 +15,6 @@ const measurementId = props.measurementId;
     dataLayer.push(arguments); // eslint-disable-line
   }
   gtag("js", new Date());
-  gtag("config", measurementId, {
-    send_page_view: false
-  });
+  // Sends the landing page view. Analytics' own history tracking counts later in-site navigations.
+  gtag("config", measurementId);
 </script>
