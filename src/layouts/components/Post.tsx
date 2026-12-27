@@ -162,7 +162,7 @@ const Post: React.FC<PostProps> = ({ post, author, postUrl, featured = false, in
     <div className="mx-auto max-w-3xl py-7">
       <header>
         <p className="mb-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary-color">
-          <a href="/about" rel="author" className="underline underline-offset-4">{author}</a>
+          <a href="/about" rel="author" className="font-semibold text-primary-color hover:underline focus-visible:underline underline-offset-4">{author}</a>
           {post.date && <time dateTime={post.date.toISOString()}>{formatDate(post.date)}</time>}
           {post.updated && <time dateTime={post.updated.toISOString()}>Updated {formatDate(post.updated)}</time>}
         </p>

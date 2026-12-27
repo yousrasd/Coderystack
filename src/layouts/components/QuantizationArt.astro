@@ -1,0 +1,104 @@
+---
+const keys = [12, 12, 11, 10];
+const cubes = [
+  { x: 65, y: 95, size: 1.08, rose: false },
+  { x: 122, y: 112, size: .75, rose: true },
+  { x: 164, y: 124, size: .51, rose: false },
+  { x: 196, y: 133, size: .32, rose: true },
+  { x: 219, y: 140, size: .21, rose: false },
+];
+---
+<svg viewBox="0 0 460 300" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="desk-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".95" fill="#5daa92" opacity=".37"/>
+    </pattern>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#275853"/><stop offset="1" stop-color="#103c3b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#desk-dots)" d="M15 63H159V265H15zM308 18H446V232H308z"/>
+  <path fill="#55ae91" opacity=".2" d="M92 218L230 151 396 197 269 276Z"/>
+  <g stroke="#266458" stroke-width="2">
+    <!-- Shell, display, and the two planes of the keyboard deck -->
+    <path d="M185 158 163 43Q162 32 175 31L343 75Q351 77 352 87L372 199 359 206Z" fill="#83c4ae"/>
+    <g transform="matrix(1 .27 .18 1 158 32)">
+      <rect width="186" height="126" rx="8" fill="#f4fff9"/>
+      <rect x="7" y="8" width="172" height="109" rx="4" fill="url(#glass)"/>
+      <path d="M11 10H84L21 115H10Z" fill="white" opacity=".045" stroke="none"/>
+      <circle cx="93" cy="4" r="1" fill="#266458" stroke="none"/>
+      <g stroke="none" fill="#a1f8ce">
+        {[0,1,2].map(i => <circle cx={17+7*i} cy="18" r="2" fill={i === 0 ? "#ffa9cc" : "#a1f8ce"}/>)}
+        <path d="M16 27H169" stroke="#427269" stroke-width="1"/>
+        <g stroke-width="3.2">
+          <path d="M20 38h19m6 0h10m-28 9h19m-12 9h29m-36 9h9" stroke="#9deece"/>
+          <path d="M61 38h8M52 47h21M42 65h13" stroke="#ffa9bf"/>
+        </g>
+        <g transform="translate(91 40)">
+          <rect width="65" height="64" rx="5" fill="#163934" stroke="#569886" stroke-width="1"/>
+          {Array.from({length: 36}, (_,i) => (
+            <rect x={6+i%6*9} y={6+Math.floor(i/6)*9} width="7.5" height="7.5" rx="1.1"
+              class:list={{bit:i%5===1}} style={`animation-delay: ${-.22*i}s`}
+              fill={["#6bc9a9","#2e675b","#fff2dd","#2e675b","#9deece","#f5a7bc","#3c8e7c"][i*i%5+(i%3)]} />
+          ))}
+        </g>
+      </g>
+    </g>
+    <path d="M90 204 181 158 367 201V210Q367 213 361 216L275 261Q270 264 261 261L96 216Q90 214 90 210Z" fill="#98cfbb"/>
+    <path d="M93 201 181 155 367 205 274 254Q269 257 262 255L94 210Q86 207 93 201Z" fill="#e9fff3"/>
+    <g transform="matrix(1 .27 -1 .52 184 165)">
+      <rect width="153" height="46" rx="3" fill="#c0e9da" stroke-width="1"/>
+      {keys.map((count, row) => Array.from({length:count}, (_,k) =>
+        <rect x={4+k*12.25+row*2} y={3+row*10.5} width={k===count-1 ? 145-k*12.25-row*2 : 9.6} height="8" rx="1.5" fill={k===count-1 && row===2 ? "#f89eba" : "#427a70"} stroke="none" />
+      ))}
+      <rect x="40" y="34" width="59" height="9" rx="1.5" fill="#427a70" stroke="none"/>
+      <rect x="48" y="54" width="56" height="24" rx="3" stroke-width="1" fill="#d7f1e7" />
+    </g>
+    <path d="m289 252 14-7m7-4 5-2"/>
+  </g>
+  <g stroke-width="1.7" stroke="#448c76">
+    <path d="M39 87 248 149" stroke-dasharray="3 6"/>
+    {cubes.map(({x,y,size,rose},i) => (
+      <g transform={`translate(${x} ${y}) scale(${size})`} stroke={rose ? "#a9516e" : "#236a59"} stroke-width={1+1/size}>
+        <g class="cube" style={`animation-delay: ${i*.21}s`}>
+          <path d="M-26-14 0-28 26-14 0 0Z" fill={rose?"#ffe3eb":"#e3fff2"}/>
+          <path d="M-26-14 0 0V30L-26 16Z" fill={rose?"#ffaec5":"#8ae1bf"}/>
+          <path d="M26-14 0 0V30L26 16Z" fill={rose?"#ed809e":"#4bb999"}/>
+        </g>
+      </g>
+    ))}
+  </g>
+  <!-- Coffee and a sprig echo the little leaves in the wordmark. -->
+  <ellipse cx="395" cy="242" rx="38" ry="11" fill="#56ac8f" opacity=".22"/>
+  <g stroke="#92516a" stroke-width="2">
+    <path d="M409 207C444 190 440 238 412 230L413 223C429 226 432 206 412 214Z" fill="#ffc1d2"/>
+    <path d="M369 202 372 231C374 247 412 247 414 231L417 202Z" fill="#ffbad0"/>
+    <ellipse cx="393" cy="202" rx="24" ry="9" fill="#ffebef"/>
+    <ellipse cx="393" cy="204" rx="18" ry="5" fill="#815044" stroke="none"/>
+    <path d="M378 215 379 228" stroke="#ffedf0" stroke-width="3"/>
+    <path class="steam" d="M390 189C382 178 400 175 391 162M401 191C396 185 406 179 403 172" stroke="#639f8d" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(70 180)" stroke="#266458" stroke-width="2">
+    <ellipse cx="-2" cy="36" rx="29" ry="7" fill="#56ac8f" opacity=".22" stroke="none"/>
+    <path d="M-18 0-14 27C-12 38 12 38 14 27L18 0" fill="#ffefce"/>
+    <ellipse rx="18" ry="6" fill="#a67151"/>
+    <path d="M0 0C-25 0-30-16-31-28-12-26-1-19 0 0Z" fill="#61b699"/>
+    <path d="M0 0C-8-25 5-43 16-48 25-28 17-7 0 0Z" fill="#a2e9bf"/>
+    <path d="M0 0Q12-26 32-22Q29-2 0 0Z" fill="#53b393"/>
+    <path d="M-17-15 0 0 11-31M0 0 18-13" fill="none"/>
+  </g>
+</svg>
+<style>
+  svg {display: block; width: 100%; overflow: visible}
+  @media (prefers-reduced-motion: no-preference) {
+    .cube {animation: pack 5.5s cubic-bezier(.42,0,.58,1) infinite}
+    .bit {animation: compute 4s ease-in-out infinite}
+    .steam {animation: rise 4.5s ease-in-out infinite}
+    @keyframes pack {
+      0%, 34%, 100% {transform: translate(0,0) scale(1)}
+      16% {transform: translate(11px,3px) scale(.81)}
+    }
+    @keyframes compute {40%,80% {opacity: 1} 60% {opacity: .28}}
+    @keyframes rise {50% {transform: translate(2px,-6px); opacity: .4}}
+  }
+</style>

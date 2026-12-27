@@ -10,54 +10,40 @@
 }
 .intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 39%;
+  grid-template-columns: minmax(0, 1fr) 46%;
   align-items: center;
-  column-gap: 2%;
-  padding-block: clamp(3rem, 5vw, 5rem) clamp(3.5rem, 5.5vw, 5rem);
+  gap: 3%;
+  padding-block: clamp(2rem, 3.7vw, 4rem) clamp(3rem, 5.2vw, 5.5rem);
 }
 .intro h1 {
-  font-size: clamp(2.65rem, 5.5vw, 4.5rem);
-  letter-spacing: -0.045em;
-}
-.intro h1 span {
-  position: relative;
-  display: inline-block;
-}
-.intro h1 svg {
-  position: absolute;
-  width: 100%;
-  height: 0.22em;
-  left: 0;
-  bottom: -0.09em;
-  color: #91e9c2;
-}
-.dark .intro h1 svg {
-  color: #43ad8b;
+  font-size: clamp(2.55rem, 5.3vw, 4.25rem);
+  letter-spacing: -0.055em;
 }
 .intro p {
-  margin-block: 1.8rem 1.6rem;
-  font-size: clamp(1.14rem, 1.8vw, 1.35rem);
+  margin-block: 1.4rem 1.15rem;
+  font-size: clamp(1.08rem, 1.8vw, 1.35rem);
   line-height: 1.55;
-  max-width: 37rem;
+  max-width: 30rem;
   color: var(--muted);
   letter-spacing: -0.02em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .intro p a {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 650;
 }
 .profiles,
 .profiles a,
 .project-links,
 .section-heading,
-.project-copy h3 {
+.project-copy h3,
+.visit {
   display: flex;
   align-items: center;
 }
 .profiles,
 .project-links {
-  gap: 1.5rem;
+  gap: 1.4rem;
   flex-wrap: wrap;
 }
 .profiles a {
@@ -72,169 +58,161 @@
 .portfolio h2 {
   font-size: clamp(1.75rem, 3.2vw, 2.1rem);
 }
-#projects,
-#blog {
+#projects, .project, #blog {
   scroll-margin-top: 2rem;
 }
-.fisky {
+.project {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 55% 45%;
-  background: #fbedf1;
-  color: #251d25;
+  grid-template-columns: 52% 48%;
   margin-top: 1.6rem;
-  border-radius: 1.25rem;
+  border-radius: 1.4rem;
   overflow: hidden;
+  --inset: clamp(2rem, 4vw, 3.3rem);
+  --tilt: 7deg;
+}
+.fisky {
+  background: #fce8ef;
+  color: #302235;
+  --copy: #60475a;
+  --button: #493873;
+}
+.traybirdy {
+  grid-template-columns: 48% 52%;
+  background: linear-gradient(160deg,#cfebff,#e7f6ff 60%,#ddf6ef);
+  color: #162d4c;
+  --copy: #3c5267;
+  --button: #224770;
+  --tilt: -7deg;
+}
+.traybirdy::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 18%;
+  background: url("/portfolio/traybirdy-hills.svg") center bottom / 100% 100% no-repeat;
+  z-index: -1;
 }
 .dark .fisky {
-  background: #30232a;
-  color: #f3f4ff;
+  background: #352630;
+  color: #fff5fa;
+  --copy: #f2dfe7;
+  --button: #6b55a2;
 }
+.dark .traybirdy {
+  background: #192f42;
+  color: #f4fcff;
+  --copy: #cfdfef;
+  --button: #365a90;
+}
+.dark .traybirdy::before {opacity: .55}
 .project-copy {
-  padding: clamp(2rem, 4vw, 3.3rem) 0 clamp(2rem, 4vw, 3.3rem)
-    clamp(2rem, 4vw, 3.3rem);
+  padding: var(--inset) 0 var(--inset) var(--inset);
   align-self: center;
 }
+.traybirdy .project-copy {
+  padding: var(--inset) var(--inset) calc(var(--inset) + 1.4rem) 0;
+}
 .project-copy h3 {
-  gap: 0.85rem;
-  font-size: 2.05rem;
+  gap: .8rem;
+  font-size: clamp(1.7rem, 3.2vw, 2.1rem);
 }
-.project-copy h3 img {
-  border-radius: 23%;
-}
+.project-copy h3 img {border-radius: 23%}
 .project-copy p {
-  margin-block: 1.2rem 1.65rem;
-  font-size: 1.1rem;
-  line-height: 1.65;
-  color: #5e4c54;
-  letter-spacing: -0.01em;
+  margin-block: 1.2rem 1.55rem;
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  line-height: 1.58;
+  color: var(--copy);
+  letter-spacing: -.01em;
   max-width: 26rem;
 }
-.dark .project-copy p {
-  color: #ecdae3;
-}
-.project-links,
-.section-heading a {
-  font-size: 0.98rem;
+.project-links, .section-heading a {
+  font-size: .95rem;
   font-weight: 600;
 }
-.project-links a,
-.section-heading a,
-.intro p a:hover {
+.visit {
+  gap: .4rem;
+  background: var(--button);
+  color: white;
+  padding: .72rem 1.1rem;
+  border-radius: .8rem;
+}
+.project-links a:not(.visit):hover, .section-heading a:hover, .intro p a:hover {
   text-decoration: underline;
-  text-underline-offset: 0.3em;
-  text-decoration-thickness: 1px;
-}
-.project-links a:hover {
-  color: #a42c5b;
-}
-.dark .project-links a:hover {
-  color: #ffc5da;
+  text-underline-offset: .25em;
 }
 .product {
   position: relative;
   display: block;
   min-height: 21rem;
 }
-.product:focus-visible {
-  outline-offset: -5px;
+.traybirdy .product {
+  grid-row: 1;
+  grid-column: 1;
 }
-.product img {
+.product:focus-visible {outline-offset: -5px}
+.phone {
   position: absolute;
   top: 14%;
-  width: min(65%, 17rem);
+  width: min(62%, 16rem);
   left: 50%;
   border: 6px solid #121322;
   border-radius: 17% / 8%;
-  box-shadow:
-    0 0 0 2px #9294a1,
-    0 1.2rem 3rem #2d336a29;
-  transform: translateX(-50%) rotate(7deg);
+  box-shadow: 0 0 0 2px #9294a1, 0 1.2rem 3rem #2d336a29;
+  transform: translateX(-50%) rotate(var(--tilt));
 }
-#blog {
-  margin-top: clamp(4rem, 7vw, 6rem);
+.receipt {
+  position: absolute;
+  width: 26%;
+  top: 26%;
+  left: 8%;
+  transform: rotate(-16deg);
+  filter: drop-shadow(-4px 6px 7px #76254212);
 }
-.section-heading {
-  justify-content: space-between;
-  margin-bottom: 1.6rem;
+.aligners {
+  position: absolute;
+  width: 30%;
+  right: 8%;
+  bottom: 4%;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 8px 10px #17377130);
 }
-.section-heading a {
-  color: var(--accent);
+#blog {margin-top: clamp(3.5rem, 6vw, 5rem)}
+.section-heading {justify-content: space-between; margin-bottom: 1.6rem}
+.section-heading a {color: var(--accent)}
+@media (max-width: 880px) {
+  .intro {grid-template-columns: 55% 45%; gap: 0}
+  .intro p {margin-block: 1rem .85rem}
+  .project {--inset: 1.7rem}
+  .project-links {gap: 1rem; font-size: .9rem}
+  .project-copy p {margin-block: 1rem 1.3rem}
+  .phone {width: 68%; top: 18%}
+  .receipt {left: 4%; width: 31%}
+  .aligners {right: 3%; width: 33%}
 }
-@media (max-width: 740px) {
+@media (max-width: 665px) {
   .intro {
-    grid-template-columns: minmax(0, 1fr) 34%;
-    padding-block: 3rem 3.5rem;
-  }
-  .intro p {
-    margin-block: 1.4rem 1.1rem;
-  }
-  .fisky {
     grid-template-columns: 1fr;
+    padding-block: 2.4rem 2.7rem;
+    gap: 1.5rem;
   }
-  .project-copy {
-    padding: 2rem 1.5rem 0;
-  }
-  .project-copy p {
-    max-width: 32rem;
-    font-size: 1.05rem;
-  }
-  .product {
-    min-height: 17rem;
-  }
-  .project-links {
-    gap: 0.85rem 1.25rem;
-    font-size: 0.93rem;
-  }
-  .product img {
-    width: min(63%, 15.5rem);
-    top: 17%;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .intro h1 path {
-    stroke-dasharray: 1;
-    animation: underline-name 0.8s 0.14s cubic-bezier(0.22, 1, 0.36, 1)
-      backwards;
-  }
-  @keyframes underline-name {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
+  .intro h1 {font-size: clamp(2.35rem, 9.5vw, 3.2rem)}
+  .intro p {font-size: 1.1rem; margin-block: 1.1rem .85rem}
+  .intro .desk {width: min(88%, 21rem); justify-self: center}
+  .project {grid-template-columns: 1fr; --inset: 1.5rem; border-radius: 1.15rem; margin-top: 1.25rem}
+  .project .project-copy {padding: var(--inset) var(--inset) 0}
+  .project-links {gap: .9rem 1rem}
+  .project .product {grid-area: auto; min-height: 16rem; width: min(100%, 24rem); justify-self: center}
+  .phone {top: 17%; width: min(61%, 14rem); border-width: 5px}
+  .receipt {left: 9%; width: 26%}
+  .aligners {right: 7%; width: 29%}
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .product img {
-    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .product:hover img {
-    transform: translate(-50%, -3%) rotate(3deg);
-  }
-}
-
-@media (max-width: 570px) {
-  .intro {
-    grid-template-columns: 1fr 29%;
-    gap: 0;
-  }
-  .intro-copy {
-    display: contents;
-  }
-  .intro h1 {
-    font-size: clamp(1.85rem, 7.9vw, 2.65rem);
-  }
-  .intro .stack-art {
-    grid-area: 1 / 2;
-    width: 120%;
-    margin-right: -10%;
-  }
-  .intro p,
-  .profiles {
-    grid-column: 1 / -1;
-  }
-  .intro p {
-    margin-top: 1rem;
-  }
+  .phone, .receipt, .aligners {transition: transform .45s cubic-bezier(.22,1,.36,1)}
+  .product:hover .phone {transform: translate(-50%, -3%) rotate(0)}
+  .product:hover .receipt {transform: translate(-16%, -6%) rotate(-22deg)}
+  .product:hover .aligners {transform: translate(6%, -10%) rotate(13deg)}
+  .visit svg {transition: transform .2s ease-out}
+  .visit:hover svg {transform: translate(2px,-2px)}
 }

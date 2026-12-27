@@ -1,0 +1,144 @@
+---
+const keys = [12, 12, 11, 10];
+---
+<button class="desk" type="button" aria-label="Say hello to the CoderyStack computer">
+  <svg viewBox="0 0 480 340" fill="none" aria-hidden="true" stroke="#184f46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <pattern id="desk-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.1" fill="currentColor" stroke="none"/>
+      </pattern>
+      <linearGradient id="crt" x2=".5" y2="1">
+        <stop stop-color="#16483f"/><stop offset="1" stop-color="#092f30"/>
+      </linearGradient>
+      <pattern id="scanlines" height="4" width="8" patternUnits="userSpaceOnUse">
+        <path d="M0 1H8" stroke="#a6ebd0" stroke-width=".8" opacity=".11"/>
+      </pattern>
+      <g id="bloom">
+        {[0,60,120,180,240,300].map(a => <ellipse cy="-11" rx="6" ry="10" transform={`rotate(${a})`} fill="#ffacc4" stroke="#964865" stroke-width="1.8"/>)}
+        <circle r="7" fill="#ffdc77" stroke="#964865" stroke-width="2"/>
+      </g>
+    </defs>
+    <ellipse cx="255" cy="167" rx="210" ry="142" fill="url(#desk-grid)" stroke="none" opacity=".28"/>
+    <ellipse cx="245" cy="275" rx="190" ry="21" fill="#4aab89" opacity=".14" stroke="none"/>
+    <path d="M131 223C13 203 31 282 122 280M308 226C459 186 456 263 366 279" stroke="#35786c" stroke-width="4"/>
+    <!-- Case and inset glass -->
+    <path d="M135 74 201 59Q214 56 227 58L344 71Q360 73 359 91L352 223Q352 238 339 243L293 261Z" fill="#64c5a8"/>
+    <path d="M135 74 201 59Q214 56 227 58L344 71Q352 72 355 76L303 92Z" fill="#d6ffec"/>
+    <path d="M314 101 352 89M311 231 349 219" stroke="#38987f" stroke-width="2"/>
+    {[0,1,2,3,4,5,6].map(i => <path d={`M321 ${153+i*7}l23-7`} stroke-width="3"/>)}
+    <g transform="matrix(1 .09 -.04 1 121 73)">
+      <rect width="198" height="173" rx="18" fill="#a1eacf"/>
+      <path d="M7 155V19Q7 7 19 7H173" stroke="#dffff3" stroke-width="5"/>
+      <rect x="16" y="16" width="166" height="111" rx="15" fill="#61b598"/>
+      <rect x="21" y="22" width="156" height="100" rx="12" fill="url(#crt)"/>
+      <rect x="21" y="22" width="156" height="100" rx="12" fill="url(#scanlines)" stroke="none"/>
+      <path d="M30 51V39Q30 31 39 31H58" stroke="#6cba9e" opacity=".46" stroke-width="4"/>
+      <g class="face" fill="#abffda" stroke="none">
+        <g class="eyes">
+          <rect x="68" y="55" width="11" height="21" rx="5"/>
+          <rect x="119" y="55" width="11" height="21" rx="5"/>
+        </g>
+        <path d="M89 82Q99 94 109 82" stroke="#abffda" stroke-width="5"/>
+        <g fill="#ffa7c0"><rect x="54" y="79" width="17" height="6" rx="3"/><rect x="127" y="79" width="17" height="6" rx="3"/></g>
+      </g>
+      <g class="hello" stroke="none">
+        <path d="M69 50h12V40h12v10h12V40h12v10h12v24h-12v12h-12v12H93V86H81V74H69Z" fill="#ffa9c7"/>
+        <path d="M78 55h10v6H78Z" fill="#fff4fa"/>
+      </g>
+      <path d="m34 100 5 4-5 4" stroke="#89d7b9" stroke-width="2"/>
+      <path class="cursor" d="M45 108h9" stroke="#89d7b9" stroke-width="3"/>
+      <rect x="119" y="143" width="60" height="6" rx="3" fill="#326f61"/>
+      <circle cx="30" cy="148" r="6" fill="#fff5be"/>
+      <path d="M46 143v10m6-10v10m6-10v10" stroke-width="2"/>
+    </g>
+    <!-- New leaves grow from the case. -->
+    <g class="sprout">
+      <path d="M237 72Q238 53 224 40M237 64Q240 45 255 33" stroke-width="3.5"/>
+      <path d="M235 57Q200 60 191 21Q232 20 235 57Z" fill="#6ad3a2"/>
+      <path d="M238 53Q234 15 281 12Q277 51 238 53Z" fill="#a6ebae"/>
+      <path d="M210 37 235 57M238 53 262 30" stroke-width="2"/>
+    </g>
+    <!-- Wildflowers in a small stoneware pot -->
+    <g>
+      <path d="M383 199Q378 140 402 105M383 196Q370 175 352 169M389 200Q401 154 432 149"/>
+      <path d="M387 183Q394 145 430 147Q430 179 387 183Z" fill="#82d6ac"/>
+      <path d="M382 180Q354 166 358 138Q389 149 382 180Z" fill="#60bd94"/>
+      <path d="M384 149Q381 119 361 117Q355 137 384 149Z" fill="#b6eabc"/>
+      <path d="M383 175 369 155M389 180 414 158" stroke-width="2"/>
+      <use href="#bloom" x="402" y="108"/>
+      <use href="#bloom" transform="translate(433 147) scale(.68)"/>
+      <path d="M354 194 361 239Q385 252 409 239L416 194Z" fill="#f8adbc"/>
+      <path d="M400 201 396 242 408 238 413 202" fill="#e4889d" stroke="none"/>
+      <rect x="350" y="186" width="70" height="16" rx="6" fill="#ffced7"/>
+      <path d="m365 211 2 15" stroke="#ffe5e5" stroke-width="4"/>
+    </g>
+    <!-- Mechanical keyboard and wired mouse -->
+    <g transform="matrix(1 .105 -.73 .68 133 245)">
+      <rect y="10" width="197" height="61" rx="6" fill="#65b69d"/>
+      <rect width="197" height="60" rx="6" fill="#effff5"/>
+      {keys.map((count,row) => Array.from({length: count}, (_,k) => (
+        <rect x={8+k*15.2+row*3} y={6+row*12.5} width={k===count-1 ? 180-k*15.2-row*3 : 12} height="10" rx="2.4"
+          stroke-width="1.6" fill={(row===0 && k===0) || (row===2 && k===10) ? "#ffaeca" : "#a8e9d0"}/>
+      )))}
+      <rect x="61" y="43" width="73" height="11" rx="2.4" fill="#ffb6cb" stroke-width="1.6"/>
+    </g>
+    <g transform="translate(346 288) rotate(-14)">
+      <path d="M-27 3C-23-22 26-21 31 4Q32 17 4 17Q-29 16-27 3Z" fill="#76bea7"/>
+      <path d="M-26-1C-23-24 25-22 30 0Q31 10 3 10Q-29 10-26-1Z" fill="#eafff1"/>
+      <path d="M8-16 1-5"/>
+    </g>
+    <!-- A visiting bee -->
+    <path d="M21 145C68 162 98 106 67 105S63 146 91 120Q110 102 91 78" stroke-dasharray="3 7" stroke-width="2.2" stroke="currentColor"/>
+    <g transform="translate(85 68) rotate(-18)">
+      <g class="bee" stroke-width="2.2">
+        <g class="wings" fill="#fafffa">
+          <path d="M1-5C-29-23-6-35 1-5Z"/>
+          <path d="M1-6C0-33 26-23 1-6Z"/>
+        </g>
+        <path d="M-16 0l-6-2 6 6" fill="#184f46"/>
+        <ellipse rx="17" ry="11.5" fill="#ffd578"/>
+        <path d="M-7-9Q-11 0-7 9M1-10Q-2 0 1 10" stroke-width="4"/>
+        <circle cx="10" cy="-2" r="2" stroke="none" fill="#184f46"/>
+        <path d="M10-10q0-6 5-6" />
+      </g>
+    </g>
+  </svg>
+</button>
+<style>
+  .desk {width: 100%; display: block; color: #599a89; border-radius: 35%; cursor: pointer}
+  svg {width: 100%; overflow: visible}
+  .hello {opacity: 0}
+  .desk:active .hello, .desk.greet .hello {opacity: 1}
+  .desk:active .face, .desk.greet .face {opacity: 0}
+  .sprout {transform-origin: 237px 72px}
+  .eyes {transform-origin: 99px 66px}
+  .wings {transform-origin: 1px -6px}
+  @media (prefers-reduced-motion: no-preference) {
+    .eyes {animation: blink 6s infinite}
+    .bee {animation: hover-bee 6s ease-in-out infinite}
+    .wings {animation: flutter .23s ease-in-out infinite alternate}
+    .sprout {animation: sway 7s ease-in-out infinite}
+    .cursor {animation: type 1.6s steps(1) infinite}
+    .hello {transform-origin: 99px 70px; transform: scale(.82); transition: transform .28s cubic-bezier(.18,.8,.3,1.5)}
+    .greet .hello {transform: scale(1)}
+    :global(.desk-paused) svg * {animation-play-state: paused}
+    @keyframes blink {0%, 46%, 50%, 100% {transform: scaleY(1)} 48% {transform: scaleY(.11)}}
+    @keyframes hover-bee {0%,100% {transform: translate(0,0)} 40% {transform: translate(15px,-10px) rotate(9deg)} 75% {transform: translate(20px,3px)}}
+    @keyframes flutter {to {transform: scaleY(.5)}}
+    @keyframes sway {50% {transform: rotate(5deg)}}
+    @keyframes type {50% {opacity: 0}}
+  }
+</style>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const desk = document.querySelector<HTMLButtonElement>(".desk");
+    if (!desk) return;
+    let hide: number;
+    desk.onclick = () => {
+      clearTimeout(hide);
+      desk.classList.add("greet");
+      hide = window.setTimeout(() => desk.classList.remove("greet"), 1800);
+    };
+    document.addEventListener("astro:before-swap", () => clearTimeout(hide), {once: true});
+  });
+</script>

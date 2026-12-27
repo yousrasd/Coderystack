@@ -1,7 +1,8 @@
 ---
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { FiArrowUpRight } from "react-icons/fi";
 import Base from "@/layouts/Base.astro";
-import StackIllustration from "@/components/StackIllustration.astro";
+import DeskIllustration from "@/components/DeskIllustration.astro";
 import Posts from "@/components/Posts.astro";
 import config from "@/config/config.json";
 import { getPublishedPosts } from "@/utils/blog";
@@ -9,38 +10,60 @@ import "@/styles/portfolio.css";
 
 export const prerender = true;
 const posts = await getPublishedPosts();
+const traybirdy = "https://yousrasd.github.io/TraybirdyWebsite/";
 const story = posts.find(post => post.id === "post8-fisky-firebase-to-supabase");
 ---
 
-<Base>
+<Base description="Yousra Saidani, mobile and backend engineer and creator of Fisky and Traybirdy. Explore my apps and read my notes on Android, Kotlin and AI.">
   <div class="wrap portfolio">
     <section class="intro">
       <div class="intro-copy">
-        <h1>Hi, I’m <span>Yousra<svg viewBox="0 0 250 18" preserveAspectRatio="none" aria-hidden="true">
-          <path pathLength="1" d="M4 14 Q106 -3 246 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" />
-        </svg></span>.</h1>
-        <p>I’m a mobile and backend engineer and the creator of <a href="#projects">Fisky</a>. I write about Android, Kotlin, and AI.</p>
+        <h1>Hi, I’m Yousra.</h1>
+        <p>I’m a mobile and backend engineer. I built <a href="#fisky">Fisky</a> and <a href="#traybirdy">Traybirdy</a>, and I write about Android, Kotlin, and AI.</p>
         <div class="profiles">
           <a href={config.social.github}><FaGithub size={19} />GitHub</a>
           <a href={config.social.linkedin}><FaLinkedin size={19} />LinkedIn</a>
         </div>
       </div>
-      <StackIllustration />
+      <DeskIllustration />
     </section>
 
     <section id="projects">
       <h2>Projects</h2>
-      <article class="fisky">
+      <article class="project fisky" id="fisky">
         <div class="project-copy">
           <h3><img src="/portfolio/fisky-icon.png" alt="" width="44" height="44"/>Fisky</h3>
           <p>I built Fisky to keep receipts out of my camera roll. It scans receipts, tracks return dates, and saves warranty details on iOS and Android.</p>
           <div class="project-links">
-            <a href="https://fisky.app">Visit fisky.app</a>
+            <a class="visit" href="https://fisky.app">Visit fisky.app <FiArrowUpRight aria-hidden="true" size={18}/></a>
             {story && <a href={`/posts/${story.id}`}>Why I switched backends</a>}
           </div>
         </div>
         <a class="product" href="https://fisky.app" aria-label="Explore Fisky">
-          <img src="/portfolio/fisky-home.jpg" width="600" height="1303" alt="Fisky’s receipt organizer with upcoming return deadlines" />
+          <svg class="receipt" viewBox="0 0 128 172" fill="none" aria-hidden="true">
+            <path d="M0 0H128V172L120 165 112 172 104 165 96 172 88 165 80 172 72 165 64 172 56 165 48 172 40 165 32 172 24 165 16 172 8 165 0 172Z" fill="#fffdfc"/>
+            <g stroke-linecap="round">
+              <path d="M18 23h52" stroke="#655aa1" stroke-width="8"/>
+              <path d="M17 45h92M17 115h92" stroke="#d9d3e4" stroke-dasharray="4 4" stroke-width="2"/>
+              <path d="M18 62h41m-41 18h57M18 98h25m43-36h20M86 80h20M86 98h20" stroke="#cdc9da" stroke-width="5"/>
+            </g>
+            <path d="M18 131v18m6-18v18m12-18v18m13-18v18m7-18v18m15-18v18m8-18v18m13-18v18m15-18v18" stroke="#827b9a" stroke-width="3"/>
+            <path d="M30 131v18m13-18v18m21-18v18m22-18v18m13-18v18" stroke="#827b9a" stroke-width="6"/>
+          </svg>
+          <img class="phone" src="/portfolio/fisky-home.jpg" width="600" height="1303" alt="Fisky’s receipt organizer with upcoming return deadlines" />
+        </a>
+      </article>
+      <article class="project traybirdy" id="traybirdy">
+        <div class="project-copy">
+          <h3><img src="/portfolio/traybirdy-icon.png" width="44" height="44" alt=""/>Traybirdy</h3>
+          <p>Traybirdy tracks how long you wear your clear aligners. You can time breaks from your lock screen and get reminders when it’s time to switch trays.</p>
+          <div class="project-links">
+            <a class="visit" href={traybirdy}>Visit Traybirdy <FiArrowUpRight aria-hidden="true" size={18}/></a>
+          </div>
+        </div>
+        <a class="product" href={traybirdy} aria-label="Explore Traybirdy">
+          <img class="phone" src="/portfolio/traybirdy-today.webp" width="780" height="1688" loading="lazy" alt="Traybirdy showing today’s aligner wear time and the next tray change" />
+          <img class="aligners" src="/portfolio/traybirdy-case.svg" width="280" height="284" alt="" loading="lazy" />
         </a>
       </article>
     </section>
@@ -70,20 +93,20 @@ const story = posts.find(post => post.id === "post8-fisky-firebase-to-supabase")
         trigger: intro,
         start: "top bottom",
         end: "bottom top",
-        onToggle: ({isActive}) => intro.classList.toggle("stack-paused", !isActive),
+        onToggle: ({isActive}) => intro.classList.toggle("desk-paused", !isActive),
       });
 
-      // The phone settles into place over the first part of the scroll.
-      // Keep its hover transform independent from the scroll translation.
-      gsap.from(".product", {
-        y: 24,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".fisky",
-          start: "top 87%",
-          end: "center 53%",
-          scrub: true,
-        },
+      home.querySelectorAll(".project").forEach(project => {
+        gsap.from(project.querySelector(".product"), {
+          y: 26,
+          ease: "none",
+          scrollTrigger: {
+            trigger: project,
+            start: "top 90%",
+            end: "center 54%",
+            scrub: true,
+          },
+        });
       });
 
       gsap.from("#blog .post-link", {
