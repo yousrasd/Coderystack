@@ -2,7 +2,7 @@ import { getSecret } from "astro:env/server";
 
 export type Range = { start: string; end: string };
 type Row = { dimensionValues?: { value: string }[]; metricValues: { value: string }[] };
-type Report = { rows?: Row[] };
+type Report = { rows?: Row[]; rowCount?: number; metadata?: { timeZone?: string } };
 type SearchRow = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
 
 const DAY = 86_400_000;
@@ -39,10 +39,82 @@ const names = (values: string[]) => values.map(name => ({ name }));
 const numbers = (row?: Row) => row?.metricValues.map(({ value }) => Number(value)) ?? [];
 const label = (value: string) => (value === "(not set)" || !value ? "Unknown" : value);
 
-export async function getAnalytics(token: string, days: number) {
+const DEVICES: Record<string, string> = { mobile: "Phone", desktop: "Desktop", tablet: "Tablet", "smart tv": "TV" };
+const device = (category: string) => DEVICES[category] ?? label(category);
+const known = (value: string) => Boolean(value) && value !== "(not set)" && value !== "(other)";
+const place = (city: string, country: string) => [city, country].filter(known).join(", ") || "Unknown";
+
+function propertyUrl() {
   const property = getSecret("GA_PROPERTY_ID");
   if (!property) throw new Error("GA_PROPERTY_ID is not set.");
-  const base = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(property)}`;
+  return `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(property)}`;
+}
+
+/** Everyone active in the last 30 minutes, newest first. */
+export async function getLive(token: string) {
+  const report = await call<Report>(token, `${propertyUrl()}:runRealtimeReport`, {
+    dimensions: names(["minutesAgo", "deviceCategory", "city", "country", "unifiedScreenName"]),
+    metrics: names(["activeUsers"]),
+    orderBys: [{ dimension: { dimensionName: "minutesAgo" } }],
+    limit: 500,
+  });
+  return (report.rows ?? []).map(row => {
+    const [ago, category, city, country, page] = row.dimensionValues!.map(({ value }) => value);
+    return { ago: Number(ago), device: device(category), place: place(city, country), page: label(page), visitors: numbers(row)[0] };
+  });
+}
+
+/** One day of visits by minute, newest first. Without a date it reads today in the property's time zone. */
+export async function getDay(token: string, date?: string) {
+  const day = date ?? "today";
+  const limit = 2000;
+  const dateRanges = [{ startDate: day, endDate: day }];
+  const { reports: [log, devices] } = await call<{ reports: Report[] }>(token, `${propertyUrl()}:batchRunReports`, {
+    requests: [
+      {
+        dateRanges,
+        dimensions: names([
+          "dateHourMinute", "deviceCategory", "mobileDeviceMarketingName", "operatingSystem", "city", "country", "pagePath",
+        ]),
+        metrics: names(["activeUsers", "screenPageViews"]),
+        orderBys: [{ dimension: { dimensionName: "dateHourMinute" }, desc: true }],
+        limit,
+      },
+      {
+        dateRanges,
+        dimensions: names(["deviceCategory"]),
+        metrics: names(["activeUsers"]),
+        orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+      },
+    ],
+  });
+  const timeZone = log.metadata?.timeZone ?? "UTC";
+  // The en-CA locale writes dates as YYYY-MM-DD.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone });
+  return {
+    date: date ?? today,
+    today,
+    timeZone,
+    cut: (log.rowCount ?? 0) > limit ? limit : 0,
+    devices: (devices.rows ?? []).map(row => ({ name: device(row.dimensionValues![0].value), visitors: numbers(row)[0] })),
+    visits: (log.rows ?? []).map(row => {
+      const [time, category, model, system, city, country, page] = row.dimensionValues!.map(({ value }) => value);
+      const [visitors, views] = numbers(row);
+      const details = [category === "desktop" ? "" : model, system].filter(known).join(", ");
+      return {
+        time: `${time.slice(8, 10)}:${time.slice(10, 12)}`,
+        device: details ? `${device(category)} (${details})` : device(category),
+        place: place(city, country),
+        page: label(page),
+        visitors,
+        views,
+      };
+    }),
+  };
+}
+
+export async function getAnalytics(token: string, days: number) {
+  const base = propertyUrl();
   const { current, previous } = periods(days, 1);
   const range = ({ start, end }: Range) => ({ startDate: start, endDate: end });
   const top = (dimension: string, metrics: string[], limit: number) => ({
@@ -102,7 +174,7 @@ export async function getAnalytics(token: string, days: number) {
     countries: list(countries),
     pages: list(pages),
     sources: list(sources),
-    devices: list(devices),
+    devices: list(devices).map(row => ({ ...row, name: device(row.name) })),
   };
 }
 

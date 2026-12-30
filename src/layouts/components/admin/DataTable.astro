@@ -22,7 +22,7 @@ const max = Math.max(1, ...rows.map(row => row.amount));
   {note && <p class="note">{note}</p>}
   {rows.length === 0 ? <p class="note">{empty}</p> : (
     <div class="scroll">
-      <table>
+      <table class:list={{ bars: rows.some(row => row.amount > 0) }}>
         <thead>
           <tr>{columns.map(({ label, text }, i) => <th scope="col" class:list={{ num: i > 0 && !text }}>{label}</th>)}</tr>
         </thead>
@@ -51,8 +51,10 @@ const max = Math.max(1, ...rows.map(row => row.amount));
   table {width: 100%; border-collapse: collapse; font-size: .95rem}
   thead th {color: var(--muted); font-weight: 500; font-size: .85rem; white-space: nowrap}
   th, td {text-align: left; padding: .5rem 0 .5rem 1.25rem; vertical-align: top}
-  th:first-child {padding-left: 0; min-width: 9rem}
-  tbody th {font-weight: 500; overflow-wrap: anywhere}
+  th:first-child {padding-left: 0}
+  .bars th:first-child {min-width: 9rem}
+  tbody th {font-weight: 500; white-space: nowrap}
+  .bars tbody th {overflow-wrap: anywhere; white-space: normal}
   .num {text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap}
   td:not(.num) {color: var(--muted); overflow-wrap: anywhere; min-width: 9rem}
   tbody a:hover {text-decoration: underline}

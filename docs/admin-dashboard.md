@@ -1,6 +1,6 @@
 # Admin dashboard
 
-`https://www.coderystack.com/admin` shows Google Analytics (visitors, countries, pages, sources, devices)
+`https://www.coderystack.com/admin` shows Google Analytics (visitors, countries, pages, sources, devices, and a minute-by-minute log for any day)
 and Search Console (keywords, clicks, positions) in one place. Only the emails in `ADMIN_EMAILS` can open it.
 Signing in gives the dashboard read-only access to both services for one hour; nothing is stored on the server.
 
@@ -34,5 +34,7 @@ Do steps 1 to 4 signed in to Google with the account you will use for the dashbo
 ## Good to know
 
 - The dashboard works on `www.coderystack.com` and on localhost, not on Vercel preview addresses.
+- The minute-by-minute log shows device, city and page, not who the visitor is. The same person appears again for each
+  minute and page they visit. Google can take a day or more to add recent visits to it; the last 30 minutes are live.
 - Google hides very rare searches, so keyword clicks can add up to less than the total. The page says by how much.
 - agency.coderystack.com has no Analytics tag, so its visitors are not counted.

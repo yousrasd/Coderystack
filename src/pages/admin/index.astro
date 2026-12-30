@@ -2,7 +2,7 @@
 import DataTable from "@/components/admin/DataTable.astro";
 import VisitorsChart from "@/components/admin/VisitorsChart.astro";
 import { getSession, isConfigured } from "@/utils/admin/auth";
-import { getAnalytics, getSearch, type Range } from "@/utils/admin/google";
+import { getAnalytics, getDay, getLive, getSearch, type Range } from "@/utils/admin/google";
 import "@/styles/main.scss";
 import "@/styles/site.css";
 
@@ -13,6 +13,9 @@ Astro.response.headers.set("X-Frame-Options", "DENY");
 const RANGES = [7, 28, 90, 365];
 const requested = Number(Astro.url.searchParams.get("days"));
 const days = RANGES.includes(requested) ? requested : 28;
+const asked = Astro.url.searchParams.get("day") ?? "";
+// Dates that don't exist, such as 31 February, fail the round trip and fall back to today.
+const day = /^20\d\d-\d\d-\d\d$/.test(asked) && Date.parse(asked) && new Date(asked).toISOString().startsWith(asked) ? asked : undefined;
 const session = getSession(Astro.cookies);
 const problem = {
   denied: "That Google account isn't allowed to open this dashboard.",
@@ -22,11 +25,20 @@ const problem = {
 // One source failing (a missing permission, say) must not hide the other.
 const load = async <T,>(work: Promise<T>) =>
   work.then(data => ({ data, error: "" }), (error: Error) => ({ data: undefined, error: error.message }));
-const [analytics, search] = session
-  ? await Promise.all([load(getAnalytics(session.accessToken, days)), load(getSearch(session.accessToken, days))])
+const [analytics, search, live, visits] = session
+  ? await Promise.all([
+      load(getAnalytics(session.accessToken, days)),
+      load(getSearch(session.accessToken, days)),
+      load(getLive(session.accessToken)),
+      load(getDay(session.accessToken, day)),
+    ])
   : [];
 const a = analytics?.data;
 const s = search?.data;
+const now = live?.data;
+const v = visits?.data;
+const nearby = (date: string, offset: number) => new Date(Date.parse(date) + offset * 86_400_000).toISOString().slice(0, 10);
+const dayLink = (date: string) => `/admin?days=${days}&day=${date}#log`;
 
 const count = (n: number) => Math.round(n).toLocaleString("en-US");
 const percent = (n: number) => `${(n * 100).toFixed(1)}%`;
@@ -97,7 +109,7 @@ const breakdown = (rows: { name: string; value: number; other: number }[]) => {
           {a && <p class="note"><strong>{count(a.active)}</strong> active in the last 30 minutes</p>}
         </div>
         <nav class="ranges" aria-label="Period">
-          {RANGES.map(n => <a href={`/admin?days=${n}`} aria-current={n === days ? "true" : undefined}>{n === 365 ? "12 months" : `${n} days`}</a>)}
+          {RANGES.map(n => <a href={`/admin?days=${n}${day ? `&day=${day}` : ""}`} aria-current={n === days ? "true" : undefined}>{n === 365 ? "12 months" : `${n} days`}</a>)}
         </nav>
 
         <section class="group" aria-labelledby="visitors">
@@ -127,6 +139,37 @@ const breakdown = (rows: { name: string; value: number; other: number }[]) => {
                 columns={[{ label: "Page" }, { label: "Views" }, { label: "Visitors" }]}
                 rows={a.pages.map(({ name, value, other }) => ({ amount: value, cells: [name, count(value), count(other)] }))} />
             </Fragment>
+          )}
+        </section>
+
+        <section class="group" aria-labelledby="log">
+          <h2 id="log" class="group-title">Minute by minute</h2>
+          {live?.error && <p class="alert" role="alert">Live visitors couldn't be loaded: {live.error}</p>}
+          {now && (
+            <DataTable title="Last 30 minutes" empty="Nobody has been on the site in the last 30 minutes."
+              columns={[{ label: "When" }, { label: "Device", text: true }, { label: "Where", text: true }, { label: "Page", text: true }, { label: "Visitors" }]}
+              rows={now.map(n => ({ amount: 0, cells: [n.ago ? `${n.ago} min ago` : "Just now", n.device, n.place, n.page, count(n.visitors)] }))} />
+          )}
+          {visits?.error && <p class="alert" role="alert">Visits for this day couldn't be loaded: {visits.error}</p>}
+          <form class="day" method="get" action="/admin#log">
+            <input type="hidden" name="days" value={days} />
+            {v && <a href={dayLink(nearby(v.date, -1))}>← Day before</a>}
+            <label>Day <input type="date" name="day" value={v?.date ?? day} max={v?.today} required /></label>
+            <button>Show</button>
+            {v && v.date < v.today && <a href={dayLink(nearby(v.date, 1))}>Day after →</a>}
+          </form>
+          {v && (
+            <DataTable title={`Visits on ${new Date(v.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`}
+              filter="Find a visit"
+              empty={v.date === v.today ? "Nothing yet. Google can take a day or more to add today's visits." : "No visits on this day."}
+              note={[
+                v.devices.length > 0 && `Visitors by device: ${v.devices.map(d => `${d.name} ${count(d.visitors)}`).join(", ")}.`,
+                `Times are in ${v.timeZone.replaceAll("_", " ")}.`,
+                v.date >= nearby(v.today, -1) && "Google can take a day or more to add the latest visits.",
+                v.cut > 0 && `Only the latest ${count(v.cut)} rows are listed.`,
+              ].filter(Boolean).join(" ")}
+              columns={[{ label: "Time" }, { label: "Device", text: true }, { label: "Where", text: true }, { label: "Page", text: true }, { label: "Visitors" }, { label: "Views" }]}
+              rows={v.visits.map(r => ({ amount: 0, cells: [r.time, r.device, r.place, r.page, count(r.visitors), count(r.views)] }))} />
           )}
         </section>
 
@@ -175,6 +218,11 @@ const breakdown = (rows: { name: string; value: number; other: number }[]) => {
   .ranges a {padding: .45rem .95rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .9rem; font-weight: 550}
   .ranges a:hover {border-color: var(--accent)}
   .ranges a[aria-current], .button {background: var(--accent); border-color: var(--accent); color: var(--paper)}
+  .day {display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; font-size: .9rem}
+  .day a {color: var(--accent); font-weight: 600}
+  .day input {font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .75rem; margin-left: .35rem}
+  :global(.dark) .day input {color-scheme: dark}
+  .day button {padding: .45rem .95rem; border: 1px solid var(--line); border-radius: .5rem; font-weight: 550}
   .group {display: grid; gap: 1rem; margin-top: 3rem; min-width: 0}
   .group-title {font-size: 1.5rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: -.75rem}
   .stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem}
