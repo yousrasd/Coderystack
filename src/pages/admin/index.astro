@@ -147,8 +147,8 @@ const breakdown = (rows: { name: string; value: number; other: number }[]) => {
           {live?.error && <p class="alert" role="alert">Live visitors couldn't be loaded: {live.error}</p>}
           {now && (
             <DataTable title="Last 30 minutes" empty="Nobody has been on the site in the last 30 minutes."
-              columns={[{ label: "When" }, { label: "Device", text: true }, { label: "Where", text: true }, { label: "Page", text: true }, { label: "Visitors" }]}
-              rows={now.map(n => ({ amount: 0, cells: [n.ago ? `${n.ago} min ago` : "Just now", n.device, n.place, n.page, count(n.visitors)] }))} />
+              columns={[{ label: "When" }, { label: "Device", text: true }, { label: "Where", text: true }, { label: "Visitors" }]}
+              rows={now.map(n => ({ amount: 0, cells: [n.ago ? `${n.ago} min ago` : "Just now", n.device, n.place, count(n.visitors)] }))} />
           )}
           {visits?.error && <p class="alert" role="alert">Visits for this day couldn't be loaded: {visits.error}</p>}
           <form class="day" method="get" action="/admin#log">
@@ -166,10 +166,11 @@ const breakdown = (rows: { name: string; value: number; other: number }[]) => {
                 v.devices.length > 0 && `Visitors by device: ${v.devices.map(d => `${d.name} ${count(d.visitors)}`).join(", ")}.`,
                 `Times are in ${v.timeZone.replaceAll("_", " ")}.`,
                 v.date >= nearby(v.today, -1) && "Google can take a day or more to add the latest visits.",
+                "Google doesn't say what a visitor searched for, so “maybe” lists that day's known searches for the same page and device.",
                 v.cut > 0 && `Only the latest ${count(v.cut)} rows are listed.`,
               ].filter(Boolean).join(" ")}
-              columns={[{ label: "Time" }, { label: "Device", text: true }, { label: "Where", text: true }, { label: "Page", text: true }, { label: "Visitors" }, { label: "Views" }]}
-              rows={v.visits.map(r => ({ amount: 0, cells: [r.time, r.device, r.place, r.page, count(r.visitors), count(r.views)] }))} />
+              columns={[{ label: "Time" }, { label: "Device", text: true }, { label: "Where", text: true }, { label: "Page", text: true }, { label: "Came from", text: true }, { label: "Visitors" }, { label: "Views" }]}
+              rows={v.visits.map(r => ({ amount: 0, cells: [r.time, r.device, r.place, r.page, r.searches.length ? `${r.from}, maybe ${r.searches.map(q => `“${q}”`).join(" or ")}` : r.from, count(r.visitors), count(r.views)] }))} />
           )}
         </section>
 

@@ -50,31 +50,58 @@ function propertyUrl() {
   return `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(property)}`;
 }
 
-/** Everyone active in the last 30 minutes, newest first. */
+/** Everyone active in the last 30 minutes, newest first. Google allows at most four dimensions here. */
 export async function getLive(token: string) {
   const report = await call<Report>(token, `${propertyUrl()}:runRealtimeReport`, {
-    dimensions: names(["minutesAgo", "deviceCategory", "city", "country", "unifiedScreenName"]),
+    dimensions: names(["minutesAgo", "deviceCategory", "city", "country"]),
     metrics: names(["activeUsers"]),
     orderBys: [{ dimension: { dimensionName: "minutesAgo" } }],
     limit: 500,
   });
   return (report.rows ?? []).map(row => {
-    const [ago, category, city, country, page] = row.dimensionValues!.map(({ value }) => value);
-    return { ago: Number(ago), device: device(category), place: place(city, country), page: label(page), visitors: numbers(row)[0] };
+    const [ago, category, city, country] = row.dimensionValues!.map(({ value }) => value);
+    return { ago: Number(ago), device: device(category), place: place(city, country), visitors: numbers(row)[0] };
   });
 }
+
+const origin = (source: string, medium: string) => {
+  if (source === "(direct)") return "Direct";
+  if (!known(source)) return "Unknown";
+  return medium === "organic" ? `${source[0].toUpperCase()}${source.slice(1)} search` : source;
+};
+
+/**
+ * The searches that got clicks on one day, by page and device. Google never says which visitor made a search,
+ * so these can only suggest what brought someone to a page.
+ */
+async function searchesOn(token: string, date: string) {
+  const site = await findSite(token);
+  const { rows = [] } = await call<{ rows?: SearchRow[] }>(token, `${SEARCH_API}/${encodeURIComponent(site)}/searchAnalytics/query`, {
+    startDate: date, endDate: date, dimensions: ["page", "device", "query"], dataState: "all", rowLimit: 5000,
+  });
+  const found = new Map<string, string[]>();
+  for (const { keys, clicks } of rows) {
+    if (!clicks) continue;
+    const [page, category, query] = keys!;
+    const key = visitKey(new URL(page).pathname, category);
+    found.set(key, [...(found.get(key) ?? []), query]);
+  }
+  return found;
+}
+const visitKey = (path: string, category: string) => `${category.toLowerCase()} ${path.replace(/(.)\/$/, "$1")}`;
 
 /** One day of visits by minute, newest first. Without a date it reads today in the property's time zone. */
 export async function getDay(token: string, date?: string) {
   const day = date ?? "today";
   const limit = 2000;
   const dateRanges = [{ startDate: day, endDate: day }];
-  const { reports: [log, devices] } = await call<{ reports: Report[] }>(token, `${propertyUrl()}:batchRunReports`, {
+  const report = call<{ reports: Report[] }>(token, `${propertyUrl()}:batchRunReports`, {
     requests: [
       {
         dateRanges,
         dimensions: names([
           "dateHourMinute", "deviceCategory", "mobileDeviceMarketingName", "operatingSystem", "city", "country", "pagePath",
+          "sessionSourceMedium",
         ]),
         metrics: names(["activeUsers", "screenPageViews"]),
         orderBys: [{ dimension: { dimensionName: "dateHourMinute" }, desc: true }],
@@ -88,6 +115,12 @@ export async function getDay(token: string, date?: string) {
       },
     ],
   });
+  // Search Console counts days in Pacific time. The log is still useful without it.
+  const searchDay = date ?? new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  const [{ reports: [log, devices] }, searches] = await Promise.all([
+    report,
+    searchesOn(token, searchDay).catch(() => new Map<string, string[]>()),
+  ]);
   const timeZone = log.metadata?.timeZone ?? "UTC";
   // The en-CA locale writes dates as YYYY-MM-DD.
   const today = new Date().toLocaleDateString("en-CA", { timeZone });
@@ -98,7 +131,8 @@ export async function getDay(token: string, date?: string) {
     cut: (log.rowCount ?? 0) > limit ? limit : 0,
     devices: (devices.rows ?? []).map(row => ({ name: device(row.dimensionValues![0].value), visitors: numbers(row)[0] })),
     visits: (log.rows ?? []).map(row => {
-      const [time, category, model, system, city, country, page] = row.dimensionValues!.map(({ value }) => value);
+      const [time, category, model, system, city, country, page, cameFrom] = row.dimensionValues!.map(({ value }) => value);
+      const [source, medium] = cameFrom.split(" / ");
       const [visitors, views] = numbers(row);
       const details = [category === "desktop" ? "" : model, system].filter(known).join(", ");
       return {
@@ -106,6 +140,8 @@ export async function getDay(token: string, date?: string) {
         device: details ? `${device(category)} (${details})` : device(category),
         place: place(city, country),
         page: label(page),
+        from: origin(source, medium),
+        searches: source === "google" && medium === "organic" ? (searches.get(visitKey(page, category)) ?? []).slice(0, 3) : [],
         visitors,
         views,
       };
@@ -178,19 +214,25 @@ export async function getAnalytics(token: string, days: number) {
   };
 }
 
-export async function getSearch(token: string, days: number) {
-  const api = "https://www.googleapis.com/webmasters/v3/sites";
-  const { siteEntry = [] } = await call<{ siteEntry?: { siteUrl: string; permissionLevel: string }[] }>(token, api);
+const SEARCH_API = "https://www.googleapis.com/webmasters/v3/sites";
+
+async function findSite(token: string) {
+  const { siteEntry = [] } = await call<{ siteEntry?: { siteUrl: string; permissionLevel: string }[] }>(token, SEARCH_API);
   const verified = siteEntry.filter(site => site.permissionLevel !== "siteUnverifiedUser").map(site => site.siteUrl);
   const site = ["sc-domain:coderystack.com", "https://www.coderystack.com/"].find(url => verified.includes(url));
   if (!site) throw new Error("This Google account has no access to coderystack.com in Search Console.");
+  return site;
+}
+
+export async function getSearch(token: string, days: number) {
+  const site = await findSite(token);
 
   // Search Console needs two to three days to finalise its numbers.
   const { current, previous } = periods(days, 3);
   const query = async (period: Range, dimensions: string[]) => {
     const body = { startDate: period.start, endDate: period.end, dimensions, rowLimit: 5000 };
     const { rows = [] } = await call<{ rows?: SearchRow[] }>(
-      token, `${api}/${encodeURIComponent(site)}/searchAnalytics/query`, body,
+      token, `${SEARCH_API}/${encodeURIComponent(site)}/searchAnalytics/query`, body,
     );
     return rows;
   };
